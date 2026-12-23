@@ -1,74 +1,159 @@
 <!-- Copy and paste this file as README.md inside your jose-s-garcia/jose-s-garcia GitHub profile repository -->
 
-# Jose Simón García
+<p align="center">
+  <a href="https://jose-s-garcia.github.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://jose-s-garcia.github.io/assets/github-banner-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://jose-s-garcia.github.io/assets/github-banner-light.svg" />
+      <img alt="Jose Simón García — Founder of NovauTech · Technical Implementation & AI Automation" src="https://jose-s-garcia.github.io/assets/github-banner-light.svg" width="100%" />
+    </picture>
+  </a>
+</p>
 
-### Technical Implementation & AI Automation Specialist · Founder of [NovauTech](https://novautech.com/) · Computer Engineer
+<p align="center">
+  <a href="https://jose-s-garcia.github.io"><img src="https://img.shields.io/badge/Portfolio-jose--s--garcia.github.io-181B20?style=flat-square" alt="Portfolio" /></a>
+  <a href="https://novautech.com/"><img src="https://img.shields.io/badge/Founder-NovauTech.com-2A70E0?style=flat-square" alt="NovauTech" /></a>
+  <a href="https://jose-s-garcia.github.io/assets/Jose-Simon-Garcia-Resume.pdf"><img src="https://img.shields.io/badge/Resume-PDF-343B46?style=flat-square" alt="Resume PDF" /></a>
+  <a href="https://www.linkedin.com/in/josesgarciac"><img src="https://img.shields.io/badge/LinkedIn-josesgarciac-0A66C2?style=flat-square" alt="LinkedIn" /></a>
+  <a href="mailto:jose.s.garcia3400@gmail.com"><img src="https://img.shields.io/badge/Email-jose.s.garcia3400%40gmail.com-181B20?style=flat-square" alt="Email" /></a>
+</p>
 
-I build **B2B SaaS architectures, event-driven AI & workflow automations, and full-stack software products** for teams across the **US, Europe (Spain), and Latin America**. Alongside enterprise technical implementation, I run **[NovauTech](https://novautech.com/)**—my tech venture where I design, ship, and operate real-world web and offline-first AI mobile products from zero to production.
+<br />
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-jose--s--garcia.github.io-1E2124?style=flat-square&logo=githubpages&logoColor=white)](https://jose-s-garcia.github.io)
-[![NovauTech](https://img.shields.io/badge/Venture-novautech.com-2A70E0?style=flat-square&logo=vercel&logoColor=white)](https://novautech.com/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-josesgarciac-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/josesgarciac)
-[![Email](https://img.shields.io/badge/Email-jose.s.garcia3400%40gmail.com-1E2124?style=flat-square&logo=gmail&logoColor=white)](mailto:jose.s.garcia3400@gmail.com)
-[![EF SET C1](https://img.shields.io/badge/English-C1%20Advanced%20(68%2F100)-059669?style=flat-square)](https://cert.efset.org/en/DuEkzc)
+### Where Systems Engineering Meets Founder Execution
 
-- **Founder & Builder:** Founder of **[NovauTech](https://novautech.com/)** — shipping custom full-stack web platforms, privacy-first analytics, and offline-first AI mobile apps.
-- **Enterprise B2B Implementation:** 3+ years delivering Freshworks, monday.com, Odoo ERP, Make.com, REST/GraphQL APIs, and Anthropic Claude (MCP) integrations with founder-level ownership.
-- **Remote & Bilingual:** UTC-4 (100% US EST overlap · EU afternoon overlap) · English C1 Advanced (verified) & Native Spanish · Dedicated Fiber + UPS Backup.
-- **Education:** B.S. in Computer Engineering — Universidad Valle del Momboy (2023–2026).
+Most implementation engineers configure tools. Most founders pitch concepts. I bridge both sides:
 
----
-
-## Building at [NovauTech](https://novautech.com/)
-
-Through **NovauTech**, I turn operational problems into production software—bridging product strategy, engineering execution, and applied AI:
-
-- **[NovauTech Corporate Platform & Custom CMS](https://novautech.com/)** *(Private Repo)* — Bilingual (ES/EN) single-process `React 19` + `Express 5` platform on Railway with a hardened `/admin` CMS (`Zod`, `Helmet`, `HttpOnly JWT + bcrypt`), magic-byte-verified WebP media pipeline, and cookie-free daily-hash analytics.
-- **NovauEconomics** *(Private Repo)* — Offline-first native Android (`Kotlin`, `Jetpack Compose`, `Room`, `WorkManager`, `CameraX`, `Hilt`) multi-currency finance & AI receipt scanner featuring multi-part thermal receipt stitching, frozen multi-source FX rates (BCV + P2P USDT), a hexagonal Vision-LLM port (`qwen3-vl` + JSON Schema Structured Outputs), and deterministic `BigDecimal` math reconciliation.
-
----
-
-## Featured Architecture Specs & Automation Blueprints
-
-> Explore the interactive flowcharts, highlights, and JSON inspector at **[jose-s-garcia.github.io](https://jose-s-garcia.github.io)**.
-
-| Project | Highlights | Stack | Links |
-| :--- | :--- | :--- | :--- |
-| **Omnichannel L1-to-L2 Payment Escalation** *(PayFlow)* | Dual-option zero-middleware Solutions Architecture spec comparing Paid-Slack Deno SDK custom steps vs. Free-Slack official app + bridge group with clickable 17-step SVG swimlanes and `curl` unit tests. | Freshdesk Omni Pro · WhatsApp · Slack · REST API · Webhooks · Deno SDK | [Live Spec](https://jose-s-garcia.github.io/freshdesk-slack-escalation/) · [Repo](https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/freshdesk-slack-escalation) |
-| **monday.com (GraphQL) ↔ Freshdesk Logistics Sync** *(SwiftFreight)* | Event-driven Make.com scenario using custom GraphQL lookups, dynamic Freshdesk group resolution (zero hardcoded IDs), private audit notes, and a 3-condition delivery guard. | Make.com · monday.com GraphQL · Freshdesk REST API · Webhooks | [JSON Blueprint](https://github.com/jose-s-garcia/jose-s-garcia.github.io/blob/main/monday-freshdesk-sync/monday-freshdesk-logistics-sync.json) · [Docs](https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/monday-freshdesk-sync) |
-| **Cloud ERP → Retail POS Composite Kit Sync** | Webhook-driven Make.com + OAuth2 catalog sync orchestrating sequential parent-child composite kits, single-call category caching, bi-directional UUID writeback, and `Resume` error handling. | Make.com · Cloud ERP API · Retail POS API · OAuth2 · REST | [JSON Blueprint](https://github.com/jose-s-garcia/jose-s-garcia.github.io/blob/main/erp-pos-composite-sync/erp-pos-composite-kit-sync.json) · [Docs](https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/erp-pos-composite-sync) |
-| **NovauTech Platform & Custom CMS** *(Private Repo)* | Single-process bilingual ES/EN corporate platform with hardened `/admin` CMS, WebP media pipeline, and cookie-free first-party analytics. | React 19 · TypeScript · Vite · Express 5 · Zod · Railway | [Live Site](https://novautech.com/) · [Portfolio](https://jose-s-garcia.github.io/#project-04) |
-| **NovauEconomics** *(Private Repo)* | Offline-first native Android finance app with multi-part CameraX receipt stitching, WorkManager queue, decoupled Vision-LLM extraction, and `BigDecimal` reconciliation. | Kotlin · Jetpack Compose · Room · WorkManager · CameraX · Hilt · Vision LLM | [Portfolio](https://jose-s-garcia.github.io/#project-05) |
+- **Entrepreneur & Product Builder — [NovauTech](https://novautech.com/):** Founder and lead engineer behind **NovauTech**, where I design, ship, and operate full-stack web platforms and offline-first AI mobile products from zero to production.
+- **Enterprise B2B Implementation & AI Automation:** 3+ years delivering production SaaS/ITSM/ERP architectures (`Freshworks`, `monday.com`, `Odoo`, `Make.com`, `n8n`, `Anthropic Claude / MCP`, `REST & GraphQL APIs`) for remote teams across the **US, Spain, and LATAM**.
+- **Constraint-Driven Architecture:** I optimize for real business constraints—eliminating paid middleware when native automation wins, cutting N+2 API call bloat, and designing deterministic validation around non-deterministic AI models.
 
 ---
 
-## Core Technical Stack
+### Venture Spotlight — Building at [NovauTech](https://novautech.com/)
 
-| Pillar | Technologies & Platforms |
-| :--- | :--- |
-| **AI & Workflow Automation** | Make.com · n8n · Zapier · Anthropic Claude API · Model Context Protocol (MCP) · OpenAI API · Vision-LLM Structured Outputs · AI Agent Workflows · REST APIs · GraphQL · Webhooks |
-| **SaaS, ITSM, CRM & ERP** | Freshservice · Freshdesk Omnichannel · Freshsales · Halo ITSM · monday.com · Odoo ERP · Vtiger CRM · NinjaOne · Jira · ClickUp · Amazon Seller Central |
-| **Full-Stack, Mobile & Cloud** | TypeScript · React 19 · Node.js (Express 5) · Python · Kotlin · Jetpack Compose · Room SQLite · SQL & NoSQL · Neo4j · AWS · Google Cloud · Railway · Power BI · Git |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4><a href="https://novautech.com/">01 · NovauTech Platform & Custom CMS</a> <sup><code>LIVE</code></sup></h4>
+      <p>Single-process bilingual (ES/EN) corporate platform engineered to eliminate CORS overhead, external auth SaaS, and cookie banners.</p>
+      <ul>
+        <li><strong>Single-Process Runtime:</strong> Node 22 + Express 5 serving the compiled React 19 + Vite SPA and REST API from one Railway process.</li>
+        <li><strong>Hardened <code>/admin</code> CMS:</strong> <code>Zod</code> schemas, <code>Helmet</code>, rate limiting, <code>HttpOnly SameSite=Strict</code> JWT + bcrypt, Markdown news, and Lead CSV export.</li>
+        <li><strong>Media & Privacy Engines:</strong> Magic-byte-verified WebP pipeline (rejects unsafe SVG, reference-locked deletes) + cookie-free daily-hash analytics (zero IPs).</li>
+      </ul>
+      <p><code>React 19</code> <code>TypeScript</code> <code>Express 5</code> <code>Zod</code> <code>Railway</code></p>
+      <p><a href="https://novautech.com/"><strong>Visit novautech.com ↗</strong></a> · <a href="https://jose-s-garcia.github.io/#project-04">Architecture Diagram</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <h4><a href="https://jose-s-garcia.github.io/#project-05">02 · NovauEconomics (AI Receipt Scanner)</a> <sup><code>PRIVATE</code></sup></h4>
+      <p>Offline-first native Android multi-currency finance app engineered for unstable networks and multi-rate economies.</p>
+      <ul>
+        <li><strong>Queue-First Resilience:</strong> Multi-part CameraX thermal receipt stitching (<code>+ Parte ≤5</code>, <code>&lt;300KB</code>) persisted to Room SQLite with frozen multi-source FX snapshots (BCV + 6 P2P USDT median).</li>
+        <li><strong>Hexagonal Vision-LLM Port:</strong> Async <code>WorkManager</code> (<code>@HiltWorker</code>, exponential backoff) calling <code>qwen3-vl</code> via strict JSON Schema Structured Outputs (<code>temp=0</code>).</li>
+        <li><strong>Deterministic Math:</strong> Pure Kotlin <code>BigDecimal</code> post-processor enforcing <code>|items + tax − tot| ≤ 0.02</code> with <code>21/21</code> JVM + <code>MockWebServer</code> tests.</li>
+      </ul>
+      <p><code>Kotlin</code> <code>Jetpack Compose</code> <code>Room</code> <code>WorkManager</code> <code>Vision LLM</code> <code>BigDecimal</code></p>
+      <p><a href="https://jose-s-garcia.github.io/#project-05"><strong>Inspect Architecture ↗</strong></a></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Certifications & Recognition
+### Enterprise B2B Architectures & Automation Blueprints
 
-- **Anthropic AI Certifications:**
-  - Model Context Protocol (MCP)
-  - Claude with the Anthropic API
-  - Claude Code in Action
-  - Agent Skills
-- **Verified English Proficiency:** C1 Advanced — [EF SET Score 68/100](https://cert.efset.org/en/DuEkzc)
-- **Engineering Awards:** 1st Place Winner, UVM Robotics Championship (2024) · Lead Organizer, 1st UVM Robotics Championship (2023)
+> Live interactive diagrams, setup walkthroughs, and importable JSON blueprints available at **[jose-s-garcia.github.io](https://jose-s-garcia.github.io)**.
+
+<table>
+  <tr>
+    <td width="33.3%" valign="top">
+      <h4><a href="https://jose-s-garcia.github.io/freshdesk-slack-escalation/">PayFlow Escalation Spec</a></h4>
+      <p><strong>Zero-Middleware L1 → L2</strong></p>
+      <p>Dual-option Solutions Architecture comparing Paid-Slack Deno SDK custom steps against a Free-Slack official app + bridge group with deterministic <code>L2-OK</code> return loops.</p>
+      <p><code>Freshdesk Omni</code> <code>WhatsApp</code> <code>Slack</code> <code>Deno SDK</code></p>
+      <p><a href="https://jose-s-garcia.github.io/freshdesk-slack-escalation/"><strong>Open Live Spec →</strong></a></p>
+    </td>
+    <td width="33.3%" valign="top">
+      <h4><a href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/monday-freshdesk-sync">SwiftFreight Logistics Sync</a></h4>
+      <p><strong>GraphQL ↔ REST Event Hub</strong></p>
+      <p>Real-time Make.com scenario enriching <code>monday.com</code> webhooks via GraphQL, mapping Freshdesk groups dynamically (zero hardcoded IDs), and enforcing a 3-condition delivery guard.</p>
+      <p><code>Make.com</code> <code>GraphQL</code> <code>Freshdesk API</code> <code>Webhooks</code></p>
+      <p><a href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/blob/main/monday-freshdesk-sync/monday-freshdesk-logistics-sync.json"><strong>View JSON Blueprint →</strong></a></p>
+    </td>
+    <td width="33.3%" valign="top">
+      <h4><a href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/erp-pos-composite-sync">ERP → POS Composite Sync</a></h4>
+      <p><strong>Sequential Parent-Child Kits</strong></p>
+      <p>OAuth2 catalog orchestrator caching categories once pre-router, building child SKUs sequentially before assembling parent composite kits, and writing POS UUIDs back to the ERP.</p>
+      <p><code>Make.com</code> <code>OAuth2</code> <code>REST APIs</code> <code>ERP / POS</code></p>
+      <p><a href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/blob/main/erp-pos-composite-sync/erp-pos-composite-kit-sync.json"><strong>View JSON Blueprint →</strong></a></p>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Peek under the hood — System Topology Snapshots</strong></summary>
+
+```text
+[01 · PayFlow]     WhatsApp → L1 (Escalated) → Rule 1 Bridge Group → Slack #l2-payments (Free)
+                                                                            │
+                   L1 /retry (Resolved) ← Rule 2 Auto-Return ← L2 Reply ("L2-OK")
+
+[02 · SwiftFreight] monday.com Hook → GraphQL { text, value } → Make.com Router
+                       ├─ Group Moved    → GET /admin/groups + Private Audit Note
+                       ├─ Column Updated → Filtered Customer HTML Replies
+                       ├─ Destino+Deliv  → 3-Guard Resolve (status=4, zero dupes)
+                       └─ Item Created   → 8-Col Logistics Summary / Incident Ack
+
+[03 · ERP → POS]   ERP Hook → POS Dedupe (Resume 404) → 1× Category Cache (OAuth2)
+                       ├─ type="kit"     → P1: Child Loop + Writeback + SetVar → P2: POST Parent Kit + Writeback
+                       └─ type="product" → Normalize + POST Simple Item + ERP UUID Writeback
+
+[05 · NovauEcon]   [Android: CameraX + FX Engine → Room SQLite Queue]
+                       ──(WorkManager · HTTPS)──▶ [AIExtractionPort (qwen3-vl · Schema)]
+                       ◀──(BigDecimal |sum−tot| ≤ 0.02)── [Compose Review → Atomic Commit]
+```
+
+</details>
 
 ---
 
-## Let's Connect
+### Technical Stack & Verified Credentials
 
-Open to **remote Technical Implementation, AI Automation, and Solutions Engineering roles**, as well as **B2B automation & product partnerships** through **NovauTech**.
+<table>
+  <tr>
+    <td width="55%" valign="top">
+      <h4>Core Engineering & Automation Stack</h4>
+      <p><strong>AI & Workflow Orchestration</strong><br />
+      Make.com · n8n · Zapier · Anthropic Claude API · Model Context Protocol (MCP) · OpenAI API · Vision-LLM Structured Outputs · REST & GraphQL APIs · Webhooks</p>
+      <p><strong>Enterprise SaaS, ITSM, CRM & ERP</strong><br />
+      Freshservice · Freshdesk Omnichannel · Freshsales · Halo ITSM · monday.com · Odoo ERP · Vtiger CRM · NinjaOne · Jira · ClickUp · Amazon Seller Central</p>
+      <p><strong>Full-Stack, Mobile & Cloud</strong><br />
+      TypeScript · React 19 · Node.js (Express 5) · Python · Kotlin · Jetpack Compose · Room SQLite · SQL / NoSQL · Neo4j · AWS · Google Cloud · Railway · Power BI</p>
+    </td>
+    <td width="45%" valign="top">
+      <h4>Credentials & Recognition</h4>
+      <ul>
+        <li><strong>Anthropic AI Certifications (4)</strong><br />Model Context Protocol (MCP) · Claude with the Anthropic API · Claude Code in Action · Agent Skills</li>
+        <li><strong>Verified English — C1 Advanced</strong><br /><a href="https://cert.efset.org/en/DuEkzc">EF SET 68/100 Verified ↗</a> · Native Spanish</li>
+        <li><strong>B.S. in Computer Engineering</strong><br />Universidad Valle del Momboy (2023–2026)</li>
+        <li><strong>Robotics Leadership</strong><br />1st Place Winner (2024) & Lead Organizer (2023), UVM Robotics Championship</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-- **Portfolio & Resume:** [jose-s-garcia.github.io](https://jose-s-garcia.github.io)
-- **NovauTech:** [novautech.com](https://novautech.com/)
-- **LinkedIn:** [linkedin.com/in/josesgarciac](https://www.linkedin.com/in/josesgarciac)
-- **Email:** [jose.s.garcia3400@gmail.com](mailto:jose.s.garcia3400@gmail.com)
+---
+
+<p align="center">
+  <strong>Open to remote Technical Implementation, AI Automation & Solutions Engineering roles — and B2B partnerships via <a href="https://novautech.com/">NovauTech</a>.</strong><br />
+  <sub>UTC-4 (100% US EST Overlap · EU Afternoon Overlap) · Dedicated Fiber + UPS Backup</sub>
+</p>
+
+<p align="center">
+  <a href="https://jose-s-garcia.github.io">Portfolio</a> ·
+  <a href="https://novautech.com/">NovauTech</a> ·
+  <a href="https://jose-s-garcia.github.io/assets/Jose-Simon-Garcia-Resume.pdf">Resume PDF</a> ·
+  <a href="https://www.linkedin.com/in/josesgarciac">LinkedIn</a> ·
+  <a href="mailto:jose.s.garcia3400@gmail.com">jose.s.garcia3400@gmail.com</a>
+</p>

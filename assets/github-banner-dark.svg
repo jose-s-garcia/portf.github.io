@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="Jose Simón García — Founder of NovauTech, Technical Implementation and AI Automation Specialist">
+  <defs>
+    <pattern id="dots-dark" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#212836"/>
+    </pattern>
+    <linearGradient id="accent-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2A70E0"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="fade-right" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0D1117" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="900" height="220" rx="10" fill="#0D1117"/>
+  <rect width="900" height="220" rx="10" fill="url(#dots-dark)"/>
+  <rect x="0.5" y="0.5" width="899" height="219" rx="9.5" fill="none" stroke="#242C3A" stroke-width="1"/>
+
+  <!-- Subtle Top Accent Hairline -->
+  <rect x="36" y="0" width="96" height="2.5" fill="url(#accent-grad)"/>
+
+  <!-- Left Editorial Identity -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- Kicker -->
+    <rect x="36" y="34" width="6" height="6" rx="1.5" fill="#2A70E0"/>
+    <text x="50" y="40.5" fill="#8B949E" font-size="11" font-weight="600" letter-spacing="1.4" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace">FOUNDER @ NOVAUTECH · SYSTEMS &amp; AI ENGINEER</text>
+
+    <!-- Main Name -->
+    <text x="36" y="92" fill="#F0F6FC" font-size="38" font-weight="600" letter-spacing="-0.8">Jose Simón García</text>
+
+    <!-- Positioning Subtitle -->
+    <text x="36" y="122" fill="#C9D1D9" font-size="15" font-weight="400">Technical Implementation · AI &amp; Workflow Automation · Product Builder</text>
+    <text x="36" y="143" fill="#8B949E" font-size="13" font-weight="400">Shipping enterprise B2B integrations and full-stack AI software from zero to production.</text>
+
+    <!-- Metadata Pills -->
+    <g font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">
+      <rect x="36" y="166" width="144" height="24" rx="4" fill="#161B22" stroke="#30363D"/>
+      <text x="108" y="181.5" fill="#C9D1D9" text-anchor="middle">UTC-4 · US EST Overlap</text>
+
+      <rect x="188" y="166" width="128" height="24" rx="4" fill="#161B22" stroke="#30363D"/>
+      <text x="252" y="181.5" fill="#C9D1D9" text-anchor="middle">EN C1 · ES Native</text>
+
+      <rect x="324" y="166" width="126" height="24" rx="4" fill="#13223A" stroke="#2A70E0" stroke-opacity="0.7"/>
+      <text x="387" y="181.5" fill="#93C5FD" text-anchor="middle">novautech.com ↗</text>
+    </g>
+  </g>
+
+  <!-- Right Minimalist Systems Architecture Schematic Motif -->
+  <g transform="translate(566, 26)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- Subtle Frame -->
+    <rect x="0" y="0" width="298" height="168" rx="8" fill="#11161F" fill-opacity="0.88" stroke="#242C3A"/>
+    <text x="14" y="20" fill="#6E7681" font-size="9" font-weight="600" letter-spacing="1.1" font-family="'SFMono-Regular', Consolas, monospace">EXECUTION ARCHITECTURE</text>
+
+    <!-- Top Node: Enterprise SaaS & APIs -->
+    <rect x="14" y="32" width="124" height="44" rx="5" fill="#161B22" stroke="#30363D"/>
+    <text x="24" y="51" fill="#F0F6FC" font-size="11" font-weight="600">B2B SaaS &amp; APIs</text>
+    <text x="24" y="65" fill="#8B949E" font-size="9.5">REST · GraphQL · MCP</text>
+
+    <!-- Bottom Node: Venture Products -->
+    <rect x="14" y="108" width="124" height="44" rx="5" fill="#13223A" stroke="#2A70E0" stroke-opacity="0.8"/>
+    <text x="24" y="127" fill="#F0F6FC" font-size="11" font-weight="600">NovauTech Lab</text>
+    <text x="24" y="141" fill="#93C5FD" font-size="9.5">Web · Android · AI</text>
+
+    <!-- Smooth Bezier Connectors -->
+    <path d="M138,54 C162,54 156,92 178,92" fill="none" stroke="#485263" stroke-width="1.4"/>
+    <path d="M138,130 C162,130 156,92 178,92" fill="none" stroke="#2A70E0" stroke-width="1.5"/>
+    <circle cx="138" cy="54" r="2.5" fill="#0D1117" stroke="#6E7681" stroke-width="1.4"/>
+    <circle cx="138" cy="130" r="2.5" fill="#0D1117" stroke="#2A70E0" stroke-width="1.4"/>
+
+    <!-- Output Focal Node: Production Systems -->
+    <rect x="178" y="64" width="106" height="56" rx="6" fill="#2A70E0"/>
+    <text x="231" y="88" fill="#FFFFFF" font-size="11.5" font-weight="600" text-anchor="middle">Production</text>
+    <text x="231" y="104" fill="#DBEAFE" font-size="9.5" text-anchor="middle">Zero-to-One Ship</text>
+  </g>
+</svg>

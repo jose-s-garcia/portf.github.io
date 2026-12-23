@@ -40,6 +40,8 @@ As the founder and lead engineer behind **[NovauTech](https://novautech.com/)**,
 ├── index.html                                    # Minimalist single-page portfolio with interactive architecture diagrams & JSON inspector
 ├── assets/
 │   ├── profile.jpg                               # Portrait
+│   ├── github-banner-dark.svg                    # Theme-aware GitHub profile banner (dark)
+│   ├── github-banner-light.svg                   # Theme-aware GitHub profile banner (light)
 │   └── Jose-Simon-Garcia-Resume.pdf              # Public 1-page resume PDF
 ├── freshdesk-slack-escalation/
 │   ├── index.html                                # Interactive 17-step SVG swimlane architecture spec

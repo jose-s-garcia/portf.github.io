@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="Jose Simón García — Founder of NovauTech, Technical Implementation and AI Automation Specialist">
+  <defs>
+    <pattern id="dots-light" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#DCE1E8"/>
+    </pattern>
+    <linearGradient id="accent-grad-l" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E2124"/>
+      <stop offset="100%" stop-color="#2A70E0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="900" height="220" rx="10" fill="#FFFFFF"/>
+  <rect width="900" height="220" rx="10" fill="url(#dots-light)"/>
+  <rect x="0.5" y="0.5" width="899" height="219" rx="9.5" fill="none" stroke="#E2E6EC" stroke-width="1"/>
+
+  <!-- Subtle Top Accent Hairline -->
+  <rect x="36" y="0" width="96" height="2.5" fill="url(#accent-grad-l)"/>
+
+  <!-- Left Editorial Identity -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- Kicker -->
+    <rect x="36" y="34" width="6" height="6" rx="1.5" fill="#2A70E0"/>
+    <text x="50" y="40.5" fill="#667085" font-size="11" font-weight="600" letter-spacing="1.4" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace">FOUNDER @ NOVAUTECH · SYSTEMS &amp; AI ENGINEER</text>
+
+    <!-- Main Name -->
+    <text x="36" y="92" fill="#181B20" font-size="38" font-weight="600" letter-spacing="-0.8">Jose Simón García</text>
+
+    <!-- Positioning Subtitle -->
+    <text x="36" y="122" fill="#343B46" font-size="15" font-weight="500">Technical Implementation · AI &amp; Workflow Automation · Product Builder</text>
+    <text x="36" y="143" fill="#667085" font-size="13" font-weight="400">Shipping enterprise B2B integrations and full-stack AI software from zero to production.</text>
+
+    <!-- Metadata Pills -->
+    <g font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">
+      <rect x="36" y="166" width="144" height="24" rx="4" fill="#FFFFFF" stroke="#D5DAE2"/>
+      <text x="108" y="181.5" fill="#343B46" text-anchor="middle">UTC-4 · US EST Overlap</text>
+
+      <rect x="188" y="166" width="128" height="24" rx="4" fill="#FFFFFF" stroke="#D5DAE2"/>
+      <text x="252" y="181.5" fill="#343B46" text-anchor="middle">EN C1 · ES Native</text>
+
+      <rect x="324" y="166" width="126" height="24" rx="4" fill="#EDF4FF" stroke="#B9D0F8"/>
+      <text x="387" y="181.5" fill="#245EC2" text-anchor="middle">novautech.com ↗</text>
+    </g>
+  </g>
+
+  <!-- Right Minimalist Systems Architecture Schematic Motif -->
+  <g transform="translate(566, 26)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="0" y="0" width="298" height="168" rx="8" fill="#F8F9FB" stroke="#E2E6EC"/>
+    <text x="14" y="20" fill="#848D9A" font-size="9" font-weight="600" letter-spacing="1.1" font-family="'SFMono-Regular', Consolas, monospace">EXECUTION ARCHITECTURE</text>
+
+    <!-- Top Node -->
+    <rect x="14" y="32" width="124" height="44" rx="5" fill="#FFFFFF" stroke="#DCE1E8"/>
+    <text x="24" y="51" fill="#181B20" font-size="11" font-weight="600">B2B SaaS &amp; APIs</text>
+    <text x="24" y="65" fill="#667085" font-size="9.5">REST · GraphQL · MCP</text>
+
+    <!-- Bottom Node -->
+    <rect x="14" y="108" width="124" height="44" rx="5" fill="#FFFFFF" stroke="#B9D0F8"/>
+    <text x="24" y="127" fill="#181B20" font-size="11" font-weight="600">NovauTech Lab</text>
+    <text x="24" y="141" fill="#2563EB" font-size="9.5">Web · Android · AI</text>
+
+    <!-- Smooth Bezier Connectors -->
+    <path d="M138,54 C162,54 156,92 178,92" fill="none" stroke="#B4BCC8" stroke-width="1.4"/>
+    <path d="M138,130 C162,130 156,92 178,92" fill="none" stroke="#2A70E0" stroke-width="1.5"/>
+    <circle cx="138" cy="54" r="2.5" fill="#FFFFFF" stroke="#9AA3B0" stroke-width="1.4"/>
+    <circle cx="138" cy="130" r="2.5" fill="#FFFFFF" stroke="#2A70E0" stroke-width="1.4"/>
+
+    <!-- Output Focal Node -->
+    <rect x="178" y="64" width="106" height="56" rx="6" fill="#181B20"/>
+    <text x="231" y="88" fill="#FFFFFF" font-size="11.5" font-weight="600" text-anchor="middle">Production</text>
+    <text x="231" y="104" fill="#B4BCC8" font-size="9.5" text-anchor="middle">Zero-to-One Ship</text>
+  </g>
+</svg>
