@@ -1,0 +1,849 @@
+{
+  "name": "Cloud ERP to Retail POS | Simple & Composite Kit Sync (Sanitized)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": 200000,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": -620,
+          "y": 750,
+          "name": "Receive Cloud ERP Item Webhook"
+        },
+        "restore": {
+          "parameters": {
+            "hook": {
+              "label": "Cloud ERP Item Sync Webhook"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "cloud_erp:ActionGetItem",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 200001
+      },
+      "mapper": {
+        "itemID": "{{1.item_id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": -320,
+          "y": 750,
+          "name": "Get Item from Cloud ERP"
+        },
+        "restore": {
+          "expect": {
+            "itemID": {
+              "mode": "edit"
+            }
+          },
+          "parameters": {
+            "__IMTCONN__": {
+              "data": {
+                "scoped": "true",
+                "connection": "cloud_erp"
+              },
+              "label": "Cloud ERP Connection"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 61,
+      "module": "retail_pos:getItem",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 200002
+      },
+      "mapper": {
+        "item_id": "{{first(map(5.customFields; \"value\"; \"id\"; \"CUSTOM_FIELD_POS_ITEM_ID\"))}}"
+      },
+      "onerror": [
+        {
+          "id": 62,
+          "module": "builtin:Resume",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "id": ""
+          },
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 930,
+              "name": "Resume if Not Yet Synced"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 750,
+          "name": "Check Existing Retail POS Item"
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "data": {
+                "scoped": "true",
+                "connection": "retail_pos"
+              },
+              "label": "Retail POS OAuth2 Connection"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 40,
+      "module": "retail_pos:universal",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 200002
+      },
+      "filter": {
+        "name": "Proceed Only if Item Does Not Exist in Retail POS",
+        "conditions": [
+          [
+            {
+              "a": "{{61.id}}",
+              "o": "notexist"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "url": "/v1.0/categories",
+        "method": "GET",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 750,
+          "name": "Fetch Retail POS Categories (Cached Once)"
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": {
+              "data": {
+                "scoped": "true",
+                "connection": "retail_pos"
+              },
+              "label": "Retail POS OAuth2 Connection"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 33,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 750,
+          "name": "Route: Composite Kit vs Simple Product"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 51,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "filter": {
+                "name": "Is Composite Kit",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.type}}",
+                      "b": "kit",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 450,
+                  "name": "Sequential Kit Builder (1: Subitems -> 2: Parent)"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 25,
+                      "module": "builtin:BasicFeeder",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "array": "{{5.subitems}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 150,
+                          "name": "Iterate Kit Subitems"
+                        }
+                      }
+                    },
+                    {
+                      "id": 50,
+                      "module": "cloud_erp:ActionGetItem",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200001
+                      },
+                      "mapper": {
+                        "itemID": "{{25.item.id}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 150,
+                          "name": "Get Subitem Details"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "cloud_erp"
+                              },
+                              "label": "Cloud ERP Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 47,
+                      "module": "cloud_erp:UniversalMakeApiCall",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200001
+                      },
+                      "mapper": {
+                        "url": "v1/item-categories/{{50.itemCategory.id}}",
+                        "method": "GET",
+                        "headers": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          }
+                        ]
+                      },
+                      "onerror": [
+                        {
+                          "id": 48,
+                          "module": "builtin:Resume",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {
+                            "body": "",
+                            "headers": {},
+                            "statusCode": ""
+                          },
+                          "metadata": {
+                            "designer": {
+                              "x": 1800,
+                              "y": 330,
+                              "name": "Resume if Category Blank"
+                            }
+                          }
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 150,
+                          "name": "Get Subitem Category"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "cloud_erp"
+                              },
+                              "label": "Cloud ERP Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 49,
+                      "module": "util:SetVariables",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "scope": "roundtrip",
+                        "variables": [
+                          {
+                            "name": "category_json",
+                            "value": "{{if(first(map(40.body.categories; \"id\"; \"name\"; 47.body.name)); \"\\\"\" + first(map(40.body.categories; \"id\"; \"name\"; 47.body.name)) + \"\\\"\"; \"null\")}}"
+                          },
+                          {
+                            "name": "sold_by_weight",
+                            "value": "{{if(50.inventory.unit = \"UND\"; \"false\"; \"true\")}}"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2100,
+                          "y": 150,
+                          "name": "Map Category & Weight Flag"
+                        }
+                      }
+                    },
+                    {
+                      "id": 38,
+                      "module": "retail_pos:universal",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200002
+                      },
+                      "mapper": {
+                        "url": "/v1.0/items",
+                        "body": "{\n  \"item_name\": \"{{replace(25.item.name; \"\\\"\"; \"\\\\\\\"\")}}\",\n  \"description\": \"{{replace(ifempty(25.item.description; \"\"); \"\\\"\"; \"\\\\\\\"\")}}\",\n  \"category_id\": {{49.category_json}},\n  \"track_stock\": true,\n  \"sold_by_weight\": {{49.sold_by_weight}},\n  \"variants\": [\n    {\n      \"cost\": {{ifempty(25.item.inventory.unitCost; 0)}},\n      \"stores\": [\n        {\n          \"store_id\": \"00000000-0000-4000-8000-000000000001\",\n          \"optimal_stock\": {{ifempty(25.item.inventory.initialQuantity; 0)}}\n        }\n      ]\n    }\n  ]\n}",
+                        "method": "POST",
+                        "headers": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2400,
+                          "y": 150,
+                          "name": "Create Subitem in Retail POS"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "retail_pos"
+                              },
+                              "label": "Retail POS OAuth2 Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 39,
+                      "module": "cloud_erp:ActionUpdateItem",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200001
+                      },
+                      "mapper": {
+                        "itemID": "{{25.item.id}}",
+                        "country": "other",
+                        "inventory": {},
+                        "accounting": {},
+                        "customFields": [
+                          {
+                            "id": "CUSTOM_FIELD_POS_ITEM_ID",
+                            "value": "{{38.body.id}}"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2700,
+                          "y": 150,
+                          "name": "Write Back Subitem Retail POS ID"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "cloud_erp"
+                              },
+                              "label": "Cloud ERP Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 58,
+                      "module": "util:TextAggregator",
+                      "version": 1,
+                      "parameters": {
+                        "feeder": 25,
+                        "rowSeparator": ","
+                      },
+                      "mapper": {
+                        "value": "{\"variant_id\":\"{{38.body.variants[].variant_id}}\",\"quantity\":{{25.quantity}}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 3000,
+                          "y": 150,
+                          "name": "Aggregate Composite Components"
+                        },
+                        "restore": {
+                          "extra": {
+                            "feeder": {
+                              "label": "Iterate Kit Subitems [25]"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 59,
+                      "module": "util:SetVariable2",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "name": "components_json",
+                        "scope": "roundtrip",
+                        "value": "{{58.text}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 3300,
+                          "y": 150,
+                          "name": "Store Components JSON"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 60,
+                      "module": "util:GetVariable2",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "name": "components_json"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 650,
+                          "name": "Retrieve Components JSON"
+                        }
+                      }
+                    },
+                    {
+                      "id": 53,
+                      "module": "cloud_erp:UniversalMakeApiCall",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200001
+                      },
+                      "mapper": {
+                        "url": "v1/item-categories/{{5.itemCategory.id}}",
+                        "method": "GET",
+                        "headers": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          }
+                        ]
+                      },
+                      "onerror": [
+                        {
+                          "id": 54,
+                          "module": "builtin:Resume",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {
+                            "body": "",
+                            "headers": {},
+                            "statusCode": ""
+                          },
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": 830,
+                              "name": "Resume if Category Blank"
+                            }
+                          }
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 650,
+                          "name": "Get Parent Kit Category"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "cloud_erp"
+                              },
+                              "label": "Cloud ERP Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 55,
+                      "module": "util:SetVariables",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "scope": "roundtrip",
+                        "variables": [
+                          {
+                            "name": "category_json",
+                            "value": "{{if(first(map(40.body.categories; \"id\"; \"name\"; 53.body.name)); \"\\\"\" + first(map(40.body.categories; \"id\"; \"name\"; 53.body.name)) + \"\\\"\"; \"null\")}}"
+                          },
+                          {
+                            "name": "sold_by_weight",
+                            "value": "{{if(5.inventory.unit = \"UND\"; \"false\"; \"true\")}}"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1800,
+                          "y": 650,
+                          "name": "Map Kit Category & Weight Flag"
+                        }
+                      }
+                    },
+                    {
+                      "id": 56,
+                      "module": "retail_pos:universal",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200002
+                      },
+                      "mapper": {
+                        "url": "/v1.0/items",
+                        "body": "{\n  \"item_name\": \"{{replace(5.name; \"\\\"\"; \"\\\\\\\"\")}}\",\n  \"description\": \"{{replace(ifempty(5.description; \"\"); \"\\\"\"; \"\\\\\\\"\")}}\",\n  \"category_id\": {{55.category_json}},\n  \"is_composite\": true,\n  \"sold_by_weight\": {{55.sold_by_weight}},\n  \"variants\": [\n    {\n      \"stores\": [\n        {\n          \"store_id\": \"00000000-0000-4000-8000-000000000001\"\n        }\n      ]\n    }\n  ],\n  \"components\": [{{60.components_json}}]\n}",
+                        "method": "POST",
+                        "headers": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2100,
+                          "y": 650,
+                          "name": "Create Composite Kit in Retail POS"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "retail_pos"
+                              },
+                              "label": "Retail POS OAuth2 Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 57,
+                      "module": "cloud_erp:ActionUpdateItem",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": 200001
+                      },
+                      "mapper": {
+                        "itemID": "{{5.id}}",
+                        "country": "other",
+                        "inventory": {},
+                        "accounting": {},
+                        "customFields": [
+                          {
+                            "id": "CUSTOM_FIELD_POS_ITEM_ID",
+                            "value": "{{56.body.id}}"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 2400,
+                          "y": 650,
+                          "name": "Write Back Parent Kit Retail POS ID"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "cloud_erp"
+                              },
+                              "label": "Cloud ERP Connection"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 41,
+              "module": "cloud_erp:UniversalMakeApiCall",
+              "version": 1,
+              "filter": {
+                "name": "Is Simple Product",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.type}}",
+                      "b": "product",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "parameters": {
+                "__IMTCONN__": 200001
+              },
+              "mapper": {
+                "url": "v1/item-categories/{{5.itemCategory.id}}",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "onerror": [
+                {
+                  "id": 45,
+                  "module": "builtin:Resume",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {
+                    "body": "",
+                    "headers": {},
+                    "statusCode": ""
+                  },
+                  "metadata": {
+                    "designer": {
+                      "x": 900,
+                      "y": 1330,
+                      "name": "Resume if Category Blank"
+                    }
+                  }
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 1150,
+                  "name": "Get Product Category"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "cloud_erp"
+                      },
+                      "label": "Cloud ERP Connection"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 42,
+              "module": "util:SetVariables",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "scope": "roundtrip",
+                "variables": [
+                  {
+                    "name": "category_json",
+                    "value": "{{if(first(map(40.body.categories; \"id\"; \"name\"; 41.body.name)); \"\\\"\" + first(map(40.body.categories; \"id\"; \"name\"; 41.body.name)) + \"\\\"\"; \"null\")}}"
+                  },
+                  {
+                    "name": "sold_by_weight",
+                    "value": "{{if(5.inventory.unit = \"UND\"; \"false\"; \"true\")}}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 1150,
+                  "name": "Map Category & Weight Flag"
+                }
+              }
+            },
+            {
+              "id": 34,
+              "module": "retail_pos:universal",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 200002
+              },
+              "mapper": {
+                "url": "/v1.0/items",
+                "body": "{\n  \"item_name\": \"{{replace(5.name; \"\\\"\"; \"\\\\\\\"\")}}\",\n  \"description\": \"{{replace(ifempty(5.description; \"\"); \"\\\"\"; \"\\\\\\\"\")}}\",\n  \"category_id\": {{42.category_json}},\n  \"track_stock\": true,\n  \"sold_by_weight\": {{42.sold_by_weight}},\n  \"variants\": [\n    {\n      \"cost\": {{ifempty(5.inventory.unitCost; 0)}},\n      \"stores\": [\n        {\n          \"store_id\": \"00000000-0000-4000-8000-000000000001\",\n          \"optimal_stock\": {{ifempty(5.inventory.initialQuantity; 0)}}\n        }\n      ]\n    }\n  ]\n}",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 1150,
+                  "name": "Create Simple Product in Retail POS"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "retail_pos"
+                      },
+                      "label": "Retail POS OAuth2 Connection"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 37,
+              "module": "cloud_erp:ActionUpdateItem",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": 200001
+              },
+              "mapper": {
+                "itemID": "{{5.id}}",
+                "country": "other",
+                "inventory": {},
+                "accounting": {},
+                "customFields": [
+                  {
+                    "id": "CUSTOM_FIELD_POS_ITEM_ID",
+                    "value": "{{34.body.id}}"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": 1150,
+                  "name": "Write Back Product Retail POS ID"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "cloud_erp"
+                      },
+                      "label": "Cloud ERP Connection"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us2.make.com",
+    "notes": [
+      {
+        "moduleIds": [40],
+        "content": "<p>Fetches Retail POS categories once before routing to avoid N+2 redundant API calls inside the subitem loop.</p>",
+        "isFilterNote": false,
+        "metadata": {
+          "color": "#0073EA"
+        }
+      },
+      {
+        "moduleIds": [62, 45, 48, 54],
+        "content": "<p>Resume error handlers gracefully handle unsynced items and blank Cloud ERP categories without crashing the run.</p>",
+        "isFilterNote": false,
+        "metadata": {
+          "color": "#9138FE"
+        }
+      },
+      {
+        "moduleIds": [39],
+        "content": "<p>Writes the generated Retail POS ID back to each child subitem ({{25.item.id}}) rather than the parent kit ID.</p>",
+        "isFilterNote": false,
+        "metadata": {
+          "color": "#00C875"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.log
+
+# Keep local secrets/raw files out of public repo
+.env
+.env.*
+*.local

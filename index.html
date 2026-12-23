@@ -1,0 +1,3050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jose Simón García — Technical Implementation &amp; AI Automation</title>
+<meta name="description" content="Jose Simón García — Computer Engineer, Technical Implementation Specialist & AI Automation Engineer. B2B SaaS architectures, Make.com blueprints, GraphQL/REST APIs, Freshworks, monday.com, Odoo & Anthropic Claude MCP.">
+<meta name="author" content="Jose Simón García">
+<meta property="og:title" content="Jose Simón García — Technical Implementation & AI Automation">
+<meta property="og:description" content="Sanitized B2B Solutions Architecture case studies, production Make.com automation blueprints, and AI/MCP systems engineering.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jose-s-garcia.github.io/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231E2124'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='Inter,system-ui,sans-serif' font-weight='400' font-size='24'%3EJG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* ==========================================================================
+   Flat Minimalist Editorial System — Palantir Foundry Reference
+   Zero gradients, zero drop-shadows, sharp 0px geometry, flat monochrome tones
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface: #F3F3F3;
+  --surface-hover: #EAEAEA;
+  --surface-tint: #E9EEF5;
+  --ink: #1E2124;
+  --ink-2: #55595E;
+  --ink-3: #767A80;
+  --line: #E0E2E5;
+  --line-strong: #1E2124;
+  --dark-bg: #1E2124;
+  --dark-surface: #272B2F;
+  --dark-line: #363A3F;
+  --dark-ink: #FFFFFF;
+  --dark-muted: #A6ABB2;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+img, svg { max-width: 100%; display: block; }
+
+.container {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px));
+}
+@media (max-width: 680px) {
+  .container { padding-inline: 18px; }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  z-index: 999;
+}
+.skip-link:focus { left: 16px; }
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+/* ==========================================================================
+   MINIMAL TOP NAVIGATION — Clean Flat Section Links Only (Palantir Sub-Nav)
+   ========================================================================== */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  display: flex;
+  align-items: stretch;
+  gap: 32px;
+  height: 52px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-2);
+  white-space: nowrap;
+  padding-block: 4px;
+  border-top: 2px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-link.is-active {
+  color: var(--ink);
+  border-top-color: var(--ink);
+}
+
+/* ==========================================================================
+   FLAT SHARP BUTTONS — 0px Radius, 1px Solid Hairline
+   ========================================================================== */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1;
+  padding: 11px 16px;
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease;
+}
+.btn:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn-solid {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn-solid:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+.btn-muted {
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+.btn-muted:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+.btn-sm {
+  font-size: 12.5px;
+  padding: 9px 13px;
+}
+.btn .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   SECTION 1: OVERVIEW — 2-Column Split (Left: Who I Am + Project List | Right: Big Schematic Square)
+   ========================================================================== */
+.overview-section {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  min-height: min(calc(100vh - 53px), 780px);
+}
+@media (max-width: 1020px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+}
+
+/* Left Column */
+.overview-left {
+  padding: 48px 44px 48px 0;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+@media (max-width: 1020px) {
+  .overview-left {
+    padding: 36px 0 36px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.identity-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.avatar-flat {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+.avatar-flat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  filter: contrast(1.02) saturate(0.85);
+}
+.identity-name {
+  font-size: 16.5px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.hero-h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 3.8vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hero-desc {
+  margin: 20px 0 0;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+.hero-desc strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 28px;
+  align-items: center;
+}
+.hero-links .btn {
+  padding: 9px 11px;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.hero-links .btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  flex: none;
+}
+.copy-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+.copy-group .btn:first-child { border-right: 0; }
+.copy-group .btn:last-child { padding-inline: 10px; }
+
+/* Right Column — White Elevated Architecture Card + Borderless Translucent Hover Arrows */
+.overview-right {
+  padding: 36px 0 36px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+@media (max-width: 1020px) {
+  .overview-right { padding: 32px 0 40px; }
+}
+.schematic-stage {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #E6E9EF;
+  background: #FFFFFF;
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.09), 0 1px 4px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  .schematic-stage { box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08); }
+}
+.stage-viewport {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 396px;
+}
+.stage-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  appearance: none;
+  width: 30px;
+  height: 54px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(24, 27, 32, 0.05);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: rgba(24, 27, 32, 0.65);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, background 140ms ease, color 140ms ease;
+}
+.stage-nav-btn.nav-prev { left: 7px; }
+.stage-nav-btn.nav-next { right: 7px; }
+.stage-viewport:hover .stage-nav-btn,
+.stage-viewport:focus-within .stage-nav-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .stage-nav-btn {
+    opacity: 0.85;
+    pointer-events: auto;
+    width: 26px;
+    height: 46px;
+  }
+  .stage-nav-btn.nav-prev { left: 5px; }
+  .stage-nav-btn.nav-next { right: 5px; }
+}
+.stage-nav-btn:hover {
+  background: rgba(24, 27, 32, 0.12);
+  color: var(--ink);
+}
+.stage-nav-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.stage-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.stage-canvas {
+  flex: 1;
+  padding: 24px 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFFFFF;
+  background-image: radial-gradient(#DCE1E8 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center center;
+  box-shadow: inset 0 0 36px rgba(15, 23, 42, 0.032);
+  overflow: hidden;
+  cursor: pointer;
+}
+@media (max-width: 680px) {
+  .stage-viewport { min-height: 300px; }
+  .stage-canvas { padding: 18px 36px; }
+}
+.stage-svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.modal-body .stage-svg {
+  width: 100%;
+  max-width: 520px;
+  max-height: 44vh;
+  height: auto;
+  margin: 0 auto;
+}
+.modal-stage {
+  position: relative;
+  border: 1px solid #E6E9EF;
+  background-color: #FFFFFF;
+  background-image: radial-gradient(#DCE1E8 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center center;
+  box-shadow: inset 0 0 32px rgba(15, 23, 42, 0.03);
+  padding: 22px 52px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.modal-stage-inner {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modal-stage .stage-nav-btn {
+  opacity: 0.72;
+  pointer-events: auto;
+}
+.modal-stage:hover .stage-nav-btn,
+.modal-stage:focus-within .stage-nav-btn {
+  opacity: 1;
+}
+@media (max-width: 680px) {
+  .modal-stage { padding: 16px 38px; }
+}
+@keyframes diagramEnterNext {
+  from { opacity: 0; transform: translateX(22px) scale(0.992); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes diagramEnterPrev {
+  from { opacity: 0; transform: translateX(-22px) scale(0.992); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes modalNotesFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-enter-next { animation: diagramEnterNext 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-enter-prev { animation: diagramEnterPrev 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-fade-up { animation: modalNotesFade 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter-next, .anim-enter-prev, .anim-fade-up { animation: none; }
+}
+/* Clean Editorial Systems Diagram Tokens (White Canvas · Stripe/Linear Aesthetic) */
+.stage-svg .s-zone { fill: #F8F9FB; stroke: #E6E9EF; stroke-width: 1; }
+.stage-svg .s-zone-dash { fill: #FAFBFD; stroke: #D9DFE8; stroke-width: 1; stroke-dasharray: 4 3; }
+.stage-svg .s-card { fill: #FFFFFF; stroke: #E2E6EC; stroke-width: 1; }
+.stage-svg .s-card-hi { fill: #FFFFFF; stroke: #BDD3F8; stroke-width: 1.15; }
+.stage-svg .s-card-dark { fill: #181B20; stroke: #181B20; stroke-width: 1; }
+
+.stage-svg .s-ico-bg { fill: #F2F4F7; }
+.stage-svg .s-ico-bg-hi { fill: #EDF4FF; }
+.stage-svg .s-ico-bg-dark { fill: rgba(255, 255, 255, 0.12); }
+.stage-svg .s-ico { fill: none; stroke: #475467; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.stage-svg .s-ico-hi { fill: none; stroke: #2A70E0; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.stage-svg .s-ico-dark { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.stage-svg .s-zone-lbl { fill: #848D9A; font: 500 9px var(--font-sans); letter-spacing: 0.07em; }
+.stage-svg .s-title { fill: #181B20; font: 500 11.5px var(--font-sans); }
+.stage-svg .s-title-inv { fill: #FFFFFF; font: 500 11.5px var(--font-sans); }
+.stage-svg .s-sub { fill: #667085; font: 400 9.6px var(--font-sans); }
+.stage-svg .s-sub-hi { fill: #2563EB; font: 500 9.6px var(--font-sans); }
+.stage-svg .s-sub-inv { fill: #B4BCC8; font: 400 9.6px var(--font-sans); }
+
+.stage-svg .s-pill { fill: #FFFFFF; stroke: #E2E6EC; stroke-width: 1; }
+.stage-svg .s-pill-hi { fill: #F4F8FF; stroke: #C6DAFA; stroke-width: 1; }
+.stage-svg .s-pill-txt { fill: #525B68; font: 500 9px var(--font-sans); }
+.stage-svg .s-pill-txt-hi { fill: #245EC2; font: 500 9px var(--font-sans); }
+
+.stage-svg .s-wire { fill: none; stroke: #C2C8D1; stroke-width: 1.3; stroke-linecap: round; }
+.stage-svg .s-wire-hi { fill: none; stroke: #2A70E0; stroke-width: 1.45; stroke-linecap: round; }
+.stage-svg .s-wire-dark { fill: none; stroke: #343B46; stroke-width: 1.35; stroke-linecap: round; }
+.stage-svg .s-wire-dash { fill: none; stroke: #C2C8D1; stroke-width: 1.15; stroke-dasharray: 4 3; stroke-linecap: round; }
+.stage-svg .s-dot { fill: #FFFFFF; stroke: #9AA3B0; stroke-width: 1.3; }
+.stage-svg .s-dot-hi { fill: #FFFFFF; stroke: #2A70E0; stroke-width: 1.4; }
+.stage-svg .s-dot-dark { fill: #FFFFFF; stroke: #343B46; stroke-width: 1.35; }
+
+.stage-bottom {
+  padding: 16px 20px;
+  border-top: 1px solid #ECEEF2;
+  background: #FAFAFB;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stage-caption {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0;
+  line-height: 1.5;
+}
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   SECTION STRUCTURE — Clean Palantir Horizontal Sections
+   ========================================================================== */
+.section {
+  padding: 80px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.section-flat { background: var(--surface); }
+@media (max-width: 780px) {
+  .section { padding: 56px 0; }
+}
+
+.section-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--ink);
+}
+@media (max-width: 820px) {
+  .section-top { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+.section-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 10px;
+}
+.section-top h2 {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.2vw, 2.7rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.section-top p {
+  margin: 0;
+  font-size: 15.5px;
+  color: var(--ink-2);
+  max-width: 50ch;
+}
+
+/* ==========================================================================
+   SECTION 2: PROJECTS — Collapsible / Expandable Architectural Dossiers
+   ========================================================================== */
+.projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.projects-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.toolbar-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.project-row {
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 64px;
+}
+.project-trigger {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 24px 0;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition: background 140ms ease;
+}
+.project-trigger:hover {
+  background: var(--surface);
+  padding-inline: 12px;
+  margin-inline: -12px;
+  width: calc(100% + 24px);
+}
+@media (max-width: 720px) {
+  .project-trigger {
+    grid-template-columns: 34px minmax(0, 1fr) 32px;
+    gap: 12px;
+    padding: 20px 0;
+  }
+}
+.proj-idx {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.project-row.is-open .proj-idx {
+  color: var(--ink);
+  font-weight: 500;
+}
+.proj-head-main { min-width: 0; }
+.project-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.badge-private {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 1px 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.project-trigger h3 {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.9vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.proj-summary-line {
+  margin: 5px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.proj-toggle-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.proj-state-lbl {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+@media (max-width: 720px) {
+  .proj-state-lbl { display: none; }
+}
+.toggle-box {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.toggle-box::before,
+.toggle-box::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.toggle-box::before {
+  width: 12px;
+  height: 1.5px;
+}
+.toggle-box::after {
+  width: 1.5px;
+  height: 12px;
+}
+.project-row.is-open .toggle-box::after {
+  transform: rotate(90deg) scaleY(0);
+  opacity: 0;
+}
+.project-trigger:hover .toggle-box,
+.project-row.is-open .toggle-box {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.proj-summary-line {
+  transition: opacity 200ms ease;
+}
+.project-row.is-open .proj-summary-line {
+  opacity: 0.45;
+}
+
+.project-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+.project-row.is-open .project-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.project-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.project-panel-content {
+  padding: 20px 0 36px 62px;
+  transform: translateY(-8px);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-row.is-open .project-panel-content {
+  transform: translateY(0);
+}
+@media (max-width: 720px) {
+  .project-panel-content { padding: 18px 0 28px 0; }
+}
+.project-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.project-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 44px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .project-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+.project-columns > * { min-width: 0; }
+
+.pao-list {
+  border-top: 1px solid var(--line);
+}
+.pao-item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+@media (max-width: 540px) {
+  .pao-item { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+.pao-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pao-val {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.pao-val strong { color: var(--ink); font-weight: 500; }
+
+/* Right Spec Sidebar per Project */
+.side-box {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.side-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.side-row:last-child { border-bottom: 0; }
+.side-k {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.side-v {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: right;
+}
+.flat-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.flat-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+}
+
+/* Reserved 90-second Loom Slot */
+.loom-slot {
+  margin-top: 12px;
+  border: 1px dashed var(--line);
+  background: var(--bg);
+  padding: 12px 14px;
+}
+.loom-slot.is-live { border-style: solid; padding: 0; }
+.loom-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.loom-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+.loom-embed-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.loom-embed-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ==========================================================================
+   SECTION 3: CAPABILITIES & CERTIFICATIONS — Flat 3-Column Hairline Grid
+   ========================================================================== */
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+@media (max-width: 860px) {
+  .cap-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.cap-cell {
+  padding: 28px 26px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.cap-cell:last-child { border-right: 0; }
+@media (max-width: 860px) {
+  .cap-cell { border-right: 0; border-bottom: 1px solid var(--line); }
+  .cap-cell:last-child { border-bottom: 0; }
+}
+.cap-idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.cap-cell h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.cap-cell p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.cred-split {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 40px;
+}
+@media (max-width: 860px) {
+  .cred-split { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+.cred-title {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.cred-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cred-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.cred-rows .muted {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.cred-rows a.link-under {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+/* ==========================================================================
+   SECTION 4: EXPERIENCE — Minimalist Editorial Ledger
+   ========================================================================== */
+.exp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.exp-item {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 36px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 780px) {
+  .exp-item { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+.exp-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+.exp-date span { display: block; font-size: 11px; }
+.exp-content h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+.exp-content p {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  max-width: 72ch;
+}
+
+/* ==========================================================================
+   SECTION 5: CONTACT & FOOTER — Flat Charcoal #1E2124 (Zero Gradients)
+   ========================================================================== */
+.contact-footer {
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+  padding: 76px 0 40px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 44px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--dark-line);
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+.contact-footer .section-eyebrow { color: var(--dark-muted); }
+.footer-grid h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.1vw, 2.55rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  max-width: 22ch;
+}
+.footer-grid p {
+  margin: 16px 0 26px;
+  color: var(--dark-muted);
+  max-width: 52ch;
+  font-size: 15px;
+}
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-light {
+  background: #FFFFFF;
+  color: #1E2124;
+  border-color: #FFFFFF;
+}
+.btn-light:hover {
+  background: transparent;
+  color: #FFFFFF;
+}
+.btn-dark-ghost {
+  background: transparent;
+  color: #FFFFFF;
+  border-color: var(--dark-line);
+}
+.btn-dark-ghost:hover {
+  border-color: #FFFFFF;
+  background: var(--dark-surface);
+  color: #FFFFFF;
+}
+.footer-facts {
+  margin: 0;
+  border-top: 1px solid var(--dark-line);
+}
+.footer-facts div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--dark-line);
+  display: grid;
+  gap: 2px;
+}
+.footer-facts dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dark-muted);
+}
+.footer-facts dd {
+  margin: 0;
+  font-size: 14px;
+  color: #FFFFFF;
+}
+.footer-meta {
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dark-muted);
+}
+.footer-meta nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.footer-meta a:hover { color: #FFFFFF; }
+
+/* ==========================================================================
+   MODAL — Flat Sharp Blueprint JSON & Technical Inspector
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(30, 33, 36, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-dialog {
+  width: min(1080px, 100%);
+  max-height: min(90vh, 900px);
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.modal-sub {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.modal-close {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.modal-close:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.modal-tabs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 22px;
+  gap: 20px;
+  overflow: visible;
+}
+.tab-btn {
+  appearance: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  padding: 11px 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.modal-body {
+  padding: 22px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.modal-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.modal-notes {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.modal-notes li {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.modal-notes strong { color: var(--ink); font-weight: 500; }
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.code-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.code-block {
+  margin: 0;
+  background: var(--dark-bg);
+  color: #E8EAED;
+  padding: 16px;
+  overflow: auto;
+  max-height: 46vh;
+  font: 12px/1.6 var(--font-mono);
+}
+.tok-key { color: #93C5FD; }
+.tok-str { color: #A7F3D0; }
+.tok-num { color: #FDE68A; }
+.tok-bool { color: #F9A8D4; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 16px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+  </symbol>
+  <symbol id="icon-resume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
+  </symbol>
+  <symbol id="icon-linkedin" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+  </symbol>
+  <symbol id="icon-github" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+  </symbol>
+  <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+  </symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+  </symbol>
+</svg>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- ==================== MINIMAL FLAT NAVIGATION ==================== -->
+<header class="site-nav">
+  <nav class="container nav-inner" aria-label="Section navigation">
+    <a class="nav-link is-active" href="#overview">Overview</a>
+    <a class="nav-link" href="#projects">Projects</a>
+    <a class="nav-link" href="#capabilities">Capabilities</a>
+    <a class="nav-link" href="#experience">Experience</a>
+    <a class="nav-link" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- ==================== SECTION 1: OVERVIEW (LEFT: WHO I AM | RIGHT: FLOWCHART CAROUSEL) ==================== -->
+  <section class="overview-section" id="overview">
+    <div class="container">
+      <div class="overview-grid">
+        <!-- LEFT HALF: Minimal Identity + Bio + Links with Social Logos -->
+        <div class="overview-left">
+          <div>
+            <div class="identity-row">
+              <div class="avatar-flat">
+                <img src="./assets/profile.jpg" alt="Jose Simón García" width="56" height="56">
+              </div>
+              <div class="identity-name">Jose Simón García</div>
+            </div>
+
+            <h1 class="hero-h1">Technical Implementation &amp; AI Automation</h1>
+
+            <p class="hero-desc">
+              I design B2B SaaS architectures, ERP modules, and event-driven workflow automations. Over 3+ years delivering production <strong>Freshworks, monday.com, Odoo, Make.com, REST/GraphQL APIs, Python, Node.js,</strong> and <strong>Anthropic Claude (MCP)</strong> integrations for remote teams across the US, Spain, and LATAM.
+            </p>
+
+            <div class="hero-links">
+              <a class="btn btn-solid btn-sm" href="#projects">
+                <svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg>
+                View Projects &darr;
+              </a>
+              <a class="btn btn-sm" href="./assets/Jose-Simon-Garcia-Resume.pdf" download="Jose-Simon-Garcia-Resume.pdf">
+                <svg class="icon" aria-hidden="true"><use href="#icon-resume"/></svg>
+                Resume PDF
+              </a>
+              <a class="btn btn-muted btn-sm" href="https://www.linkedin.com/in/josesgarciac" target="_blank" rel="noopener">
+                <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"/></svg>
+                LinkedIn
+              </a>
+              <a class="btn btn-muted btn-sm" href="https://github.com/jose-s-garcia" target="_blank" rel="noopener">
+                <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+                GitHub
+              </a>
+              <div class="copy-group">
+                <a class="btn btn-muted btn-sm" href="mailto:jose.s.garcia3400@gmail.com">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>
+                  Email
+                </a>
+                <button class="btn btn-muted btn-sm copy-email-btn" type="button" title="Copy jose.s.garcia3400@gmail.com" aria-label="Copy email">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT HALF: Full-Width Architectural Diagram Stage with Hover-Overlay Arrows -->
+        <div class="overview-right">
+          <div class="schematic-stage" aria-live="polite">
+            <div class="stage-viewport">
+              <button class="stage-nav-btn nav-prev" id="stagePrev" type="button" aria-label="Previous project flowchart">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              </button>
+
+              <div class="stage-canvas" id="stageCanvas"></div>
+
+              <button class="stage-nav-btn nav-next" id="stageNext" type="button" aria-label="Next project flowchart">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+
+            <div class="stage-bottom">
+              <div>
+                <span class="stage-label" id="stageLabel">01 // PAYFLOW — OMNICHANNEL ESCALATION FLOWCHART</span>
+                <p class="stage-caption" id="stageCaption"></p>
+              </div>
+              <div class="stage-actions" id="stageActions"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: PROJECTS (COLLAPSIBLE / EXPANDABLE) ==================== -->
+  <section class="section" id="projects" aria-labelledby="projects-heading">
+    <div class="container">
+      <div class="section-top">
+        <div>
+          <p class="section-eyebrow">Projects</p>
+          <h2 id="projects-heading">Architecture &amp; Engineering Deliverables</h2>
+        </div>
+        <p>Five projects spanning NDA-sanitized B2B architectures and Make.com blueprints alongside full-stack web and offline-first AI mobile systems. Select any row to expand or collapse.</p>
+      </div>
+
+      <div class="projects-toolbar">
+        <span class="projects-count">05 Projects &middot; Click any row to expand or collapse</span>
+        <div class="toolbar-btns">
+          <button class="btn btn-muted btn-sm" id="expandAllBtn" type="button">Expand All</button>
+          <button class="btn btn-muted btn-sm" id="collapseAllBtn" type="button">Collapse All</button>
+        </div>
+      </div>
+
+      <!-- PROJECT 01 -->
+      <article class="project-row" id="project-01" data-project-key="freshdeskSlack">
+        <button class="project-trigger" type="button" aria-expanded="false" aria-controls="panel-01">
+          <span class="proj-idx">01</span>
+          <span class="proj-head-main">
+            <span class="project-kicker">Solutions Architecture &middot; Client: PayFlow (Sanitized)</span>
+            <h3>Omnichannel L1-to-L2 Payment Escalation via Slack</h3>
+            <span class="proj-summary-line">Freshdesk Omni Pro &middot; WhatsApp &middot; Slack &middot; REST API &middot; Webhooks &middot; Deno SDK</span>
+          </span>
+          <span class="proj-toggle-right">
+            <span class="proj-state-lbl">Expand</span>
+            <span class="toggle-box" aria-hidden="true"></span>
+          </span>
+        </button>
+
+        <div class="project-panel" id="panel-01" aria-hidden="true" inert>
+          <div class="project-panel-inner">
+          <div class="project-panel-content">
+          <div class="project-row-actions">
+            <a class="btn btn-solid btn-sm" href="./freshdesk-slack-escalation/index.html">Open Live Spec &rarr;</a>
+            <button class="btn btn-sm open-modal-btn" type="button" data-project="freshdeskSlack">Architecture Summary</button>
+            <a class="btn btn-muted btn-sm" href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/freshdesk-slack-escalation" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub &nearr;</a>
+          </div>
+
+          <div class="project-columns">
+            <div class="pao-list">
+              <div class="pao-item">
+                <span class="pao-key">Problem</span>
+                <p class="pao-val">Live merchant checkout failures arriving via WhatsApp required <strong>sub-10-minute escalation</strong> from L1 support (Freshdesk Omni Pro) to L2 engineers in Slack without buying middleware or paying to upgrade Slack's Free plan.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Architecture</span>
+                <p class="pao-val">Interactive dual-option specification comparing <strong>Option A</strong> (Freshdesk Webhooks + Direct REST API + Slack Deno SDK custom steps) against <strong>Option B</strong> (Official Freshdesk for Slack app + bridge agent group + <code>L2-OK</code> return trigger, selected for Free Slack). Includes 17-step clickable SVG swimlanes, rule-conflict guards, <code>curl</code> unit tests, and UAT risk matrix.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Outcome</span>
+                <p class="pao-val">Zero-middleware rollout preserving L1 ticket ownership and SLA accuracy while making Freshdesk private notes the permanent audit log beyond Free Slack's 90-day retention cap.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Stack</span>
+                <div class="flat-tags">
+                  <span class="flat-tag">Freshdesk Omni Pro</span>
+                  <span class="flat-tag">WhatsApp</span>
+                  <span class="flat-tag">Slack</span>
+                  <span class="flat-tag">REST API</span>
+                  <span class="flat-tag">Webhooks</span>
+                  <span class="flat-tag">Deno SDK</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-box">
+                <div class="side-row"><span class="side-k">Infrastructure</span><span class="side-v">Zero Middleware</span></div>
+                <div class="side-row"><span class="side-k">Selected Path</span><span class="side-v">Option B (Free Slack)</span></div>
+                <div class="side-row"><span class="side-k">Deliverable</span><span class="side-v">17-Step Interactive HTML</span></div>
+                <div class="side-row"><span class="side-k">Diagram</span><span class="side-v"><button class="btn btn-muted btn-sm preview-stage-btn" type="button" data-select="freshdeskSlack">Load in Flowchart &uarr;</button></span></div>
+              </div>
+              <div class="loom-slot" data-loom-key="freshdeskSlack">
+                <div class="loom-line">
+                  <span><strong>90s Walkthrough</strong> &mdash; Reserved Loom slot</span>
+                  <span class="loom-code">LOOM_VIDEOS.freshdeskSlack</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- PROJECT 02 -->
+      <article class="project-row" id="project-02" data-project-key="mondayFreshdesk">
+        <button class="project-trigger" type="button" aria-expanded="false" aria-controls="panel-02">
+          <span class="proj-idx">02</span>
+          <span class="proj-head-main">
+            <span class="project-kicker">Make.com Blueprint &middot; Client: SwiftFreight Logistics (Sanitized)</span>
+            <h3>Real-Time monday.com (GraphQL) &harr; Freshdesk Logistics Sync</h3>
+            <span class="proj-summary-line">Make.com &middot; monday.com GraphQL &middot; Freshdesk REST API &middot; Webhooks &middot; Basic Auth</span>
+          </span>
+          <span class="proj-toggle-right">
+            <span class="proj-state-lbl">Expand</span>
+            <span class="toggle-box" aria-hidden="true"></span>
+          </span>
+        </button>
+
+        <div class="project-panel" id="panel-02" aria-hidden="true" inert>
+          <div class="project-panel-inner">
+          <div class="project-panel-content">
+          <div class="project-row-actions">
+            <button class="btn btn-solid btn-sm open-modal-btn" type="button" data-project="mondayFreshdesk">Inspect JSON Blueprint &rarr;</button>
+            <a class="btn btn-sm" href="./monday-freshdesk-sync/monday-freshdesk-logistics-sync.json" download>Download .json</a>
+            <a class="btn btn-muted btn-sm" href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/monday-freshdesk-sync" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub &nearr;</a>
+          </div>
+
+          <div class="project-columns">
+            <div class="pao-list">
+              <div class="pao-item">
+                <span class="pao-key">Problem</span>
+                <p class="pao-val">Logistics teams tracked dispatch and routing inside <strong>monday.com</strong> while support managed customers in <strong>Freshdesk</strong>—causing manual status copy-pasting, repeat customer inquiries, and stale open tickets distorting SLAs.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Architecture</span>
+                <p class="pao-val">Instant monday.com webhook executes a custom <strong>GraphQL query</strong> (<code>text</code> + <code>value</code>) into a two-level Make router: dynamically resolves Freshdesk <code>group_id</code> via <code>GET /api/v2/admin/groups</code> (zero hardcoded IDs), logs <code>private: true</code> internal audit notes, sends branded HTML replies, auto-resolves tickets (<code>status=4</code>) via a 3-condition duplicate-email guard, and attaches <code>Ignore</code> error handlers.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Outcome</span>
+                <p class="pao-val">Real-time ticket lifecycle sync from shipment creation through final delivery confirmation—eliminating manual agent handoffs and duplicate resolution emails.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Stack</span>
+                <div class="flat-tags">
+                  <span class="flat-tag">Make.com</span>
+                  <span class="flat-tag">monday.com GraphQL</span>
+                  <span class="flat-tag">Freshdesk REST API</span>
+                  <span class="flat-tag">Webhooks</span>
+                  <span class="flat-tag">Basic Auth</span>
+                  <span class="flat-tag">Ignore Handlers</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-box">
+                <div class="side-row"><span class="side-k">Group Routing</span><span class="side-v">Dynamic (Zero Hardcoded IDs)</span></div>
+                <div class="side-row"><span class="side-k">Closure Guard</span><span class="side-v">3-Condition Filter</span></div>
+                <div class="side-row"><span class="side-k">Deliverable</span><span class="side-v">Importable Make JSON</span></div>
+                <div class="side-row"><span class="side-k">Diagram</span><span class="side-v"><button class="btn btn-muted btn-sm preview-stage-btn" type="button" data-select="mondayFreshdesk">Load in Flowchart &uarr;</button></span></div>
+              </div>
+              <div class="loom-slot" data-loom-key="mondayFreshdesk">
+                <div class="loom-line">
+                  <span><strong>90s Walkthrough</strong> &mdash; Reserved Loom slot</span>
+                  <span class="loom-code">LOOM_VIDEOS.mondayFreshdesk</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- PROJECT 03 -->
+      <article class="project-row" id="project-03" data-project-key="erpPosSync">
+        <button class="project-trigger" type="button" aria-expanded="false" aria-controls="panel-03">
+          <span class="proj-idx">03</span>
+          <span class="proj-head-main">
+            <span class="project-kicker">Make.com Blueprint &middot; ERP &rarr; POS Integration (Sanitized)</span>
+            <h3>Cloud ERP &rarr; Retail POS Simple &amp; Composite Kit Sync</h3>
+            <span class="proj-summary-line">Make.com &middot; Cloud ERP REST API &middot; Retail POS API &middot; OAuth2 &middot; Composite Kits</span>
+          </span>
+          <span class="proj-toggle-right">
+            <span class="proj-state-lbl">Expand</span>
+            <span class="toggle-box" aria-hidden="true"></span>
+          </span>
+        </button>
+
+        <div class="project-panel" id="panel-03" aria-hidden="true" inert>
+          <div class="project-panel-inner">
+          <div class="project-panel-content">
+          <div class="project-row-actions">
+            <button class="btn btn-solid btn-sm open-modal-btn" type="button" data-project="erpPosSync">Inspect JSON Blueprint &rarr;</button>
+            <a class="btn btn-sm" href="./erp-pos-composite-sync/erp-pos-composite-kit-sync.json" download>Download .json</a>
+            <a class="btn btn-muted btn-sm" href="https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/erp-pos-composite-sync" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub &nearr;</a>
+          </div>
+
+          <div class="project-columns">
+            <div class="pao-list">
+              <div class="pao-item">
+                <span class="pao-key">Problem</span>
+                <p class="pao-val">Retail SMEs running accounting in a <strong>Cloud ERP</strong> and checkout on a <strong>Retail POS</strong> couldn't sync bundled kits reliably: the POS API requires every child item to exist first and supply a valid <code>variant_id</code> before creating the parent composite item.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Architecture</span>
+                <p class="pao-val">Webhook-driven Make.com + OAuth2 pipeline with idempotent lookup (<code>Resume</code> on 404), <strong>single pre-router category cache</strong> (<code>GET /v1.0/categories</code>), and a sequential composite kit builder (<code>Iterator</code> &rarr; child creation &rarr; individual subitem UUID writeback &rarr; <code>TextAggregator</code> + <code>SetVariable</code> &rarr; parent <code>is_composite: true</code> creation &rarr; parent writeback) with quote escaping and null-safe category mapping.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Outcome</span>
+                <p class="pao-val">Single-cycle catalog sync for both simple items and nested composite kits—eliminating N+2 redundant category calls and keeping ERP/POS IDs synchronized.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Stack</span>
+                <div class="flat-tags">
+                  <span class="flat-tag">Make.com</span>
+                  <span class="flat-tag">Cloud ERP API</span>
+                  <span class="flat-tag">Retail POS API</span>
+                  <span class="flat-tag">OAuth2</span>
+                  <span class="flat-tag">REST APIs</span>
+                  <span class="flat-tag">Resume Handlers</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-box">
+                <div class="side-row"><span class="side-k">API Optimization</span><span class="side-v">1&times; Pre-Router Category Cache</span></div>
+                <div class="side-row"><span class="side-k">Sync Tracking</span><span class="side-v">Child + Parent UUID Writeback</span></div>
+                <div class="side-row"><span class="side-k">Deliverable</span><span class="side-v">Sanitized Make JSON</span></div>
+                <div class="side-row"><span class="side-k">Diagram</span><span class="side-v"><button class="btn btn-muted btn-sm preview-stage-btn" type="button" data-select="erpPosSync">Load in Flowchart &uarr;</button></span></div>
+              </div>
+              <div class="loom-slot" data-loom-key="erpPosSync">
+                <div class="loom-line">
+                  <span><strong>90s Walkthrough</strong> &mdash; Reserved Loom slot</span>
+                  <span class="loom-code">LOOM_VIDEOS.erpPosSync</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- PROJECT 04: NOVAUTECH -->
+      <article class="project-row" id="project-04" data-project-key="novauTech">
+        <button class="project-trigger" type="button" aria-expanded="false" aria-controls="panel-04">
+          <span class="proj-idx">04</span>
+          <span class="proj-head-main">
+            <span class="project-kicker">Full-Stack Web Platform &amp; CMS &middot; Live Production <span class="badge-private">Private Repo</span></span>
+            <h3>NovauTech — Bilingual Corporate Platform, Custom CMS &amp; Privacy Analytics</h3>
+            <span class="proj-summary-line">React 19 &middot; TypeScript &middot; Vite &middot; Node.js &middot; Express 5 &middot; Zod &middot; WebP Pipeline &middot; Railway</span>
+          </span>
+          <span class="proj-toggle-right">
+            <span class="proj-state-lbl">Expand</span>
+            <span class="toggle-box" aria-hidden="true"></span>
+          </span>
+        </button>
+
+        <div class="project-panel" id="panel-04" aria-hidden="true" inert>
+          <div class="project-panel-inner">
+          <div class="project-panel-content">
+          <div class="project-row-actions">
+            <a class="btn btn-solid btn-sm" href="https://novautech.com/" target="_blank" rel="noopener">Visit novautech.com &nearr;</a>
+            <button class="btn btn-sm open-modal-btn" type="button" data-project="novauTech">Architecture Summary</button>
+            <span class="btn btn-muted btn-sm" style="cursor:default">Private Repository</span>
+          </div>
+
+          <div class="project-columns">
+            <div class="pao-list">
+              <div class="pao-item">
+                <span class="pao-key">Problem</span>
+                <p class="pao-val">Required a fast, bilingual (ES/EN) corporate site for an AI &amp; automation consultancy with self-service content/news publishing, image optimization, lead inbox management, and visitor metrics—without third-party CMS overhead or cookie tracking.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Architecture</span>
+                <p class="pao-val">Single-process full-stack deployment on <strong>Railway</strong> pairing a <strong>React 19 + Vite + TypeScript</strong> frontend with an <strong>Express 5 + TypeScript</strong> API. Features <code>Zod</code> schema validation, <code>Helmet</code> security headers, <code>HttpOnly</code> + <code>SameSite=Strict</code> bcrypt/JWT admin auth, magic-byte-verified WebP media optimization with safe-delete reference checks, and a custom <strong>cookie-free analytics engine</strong> using daily rotating hashes (zero stored IPs, honors DNT/GPC).</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Outcome</span>
+                <p class="pao-val">Live production platform at <strong>novautech.com</strong> running on a single persistent-volume container with automatic ES/EN browser detection, full `/admin` CMS &amp; CSV lead exports, and zero external analytics dependencies.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Stack</span>
+                <div class="flat-tags">
+                  <span class="flat-tag">React 19</span>
+                  <span class="flat-tag">TypeScript</span>
+                  <span class="flat-tag">Vite</span>
+                  <span class="flat-tag">Node.js</span>
+                  <span class="flat-tag">Express 5</span>
+                  <span class="flat-tag">Zod</span>
+                  <span class="flat-tag">Helmet</span>
+                  <span class="flat-tag">WebP Pipeline</span>
+                  <span class="flat-tag">Railway</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-box">
+                <div class="side-row"><span class="side-k">Repository</span><span class="side-v">Private (Live Site Public)</span></div>
+                <div class="side-row"><span class="side-k">Localization</span><span class="side-v">Bilingual ES / EN Auto-Detect</span></div>
+                <div class="side-row"><span class="side-k">Analytics</span><span class="side-v">Cookie-Free Daily Hash</span></div>
+                <div class="side-row"><span class="side-k">Diagram</span><span class="side-v"><button class="btn btn-muted btn-sm preview-stage-btn" type="button" data-select="novauTech">Load in Flowchart &uarr;</button></span></div>
+              </div>
+              <div class="loom-slot" data-loom-key="novauTech">
+                <div class="loom-line">
+                  <span><strong>90s Walkthrough</strong> &mdash; Reserved Loom slot</span>
+                  <span class="loom-code">LOOM_VIDEOS.novauTech</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- PROJECT 05: NOVAUECONOMICS -->
+      <article class="project-row" id="project-05" data-project-key="novauEconomics">
+        <button class="project-trigger" type="button" aria-expanded="false" aria-controls="panel-05">
+          <span class="proj-idx">05</span>
+          <span class="proj-head-main">
+            <span class="project-kicker">Native Android + Vision AI &middot; NovauTech Ecosystem <span class="badge-private">Private Repo</span></span>
+            <h3>NovauEconomics — Offline-First Multi-Currency Finance &amp; AI Receipt Scanner</h3>
+            <span class="proj-summary-line">Kotlin &middot; Jetpack Compose &middot; Room SQLite &middot; WorkManager &middot; CameraX &middot; Vision LLM &middot; BigDecimal</span>
+          </span>
+          <span class="proj-toggle-right">
+            <span class="proj-state-lbl">Expand</span>
+            <span class="toggle-box" aria-hidden="true"></span>
+          </span>
+        </button>
+
+        <div class="project-panel" id="panel-05" aria-hidden="true" inert>
+          <div class="project-panel-inner">
+          <div class="project-panel-content">
+          <div class="project-row-actions">
+            <button class="btn btn-solid btn-sm open-modal-btn" type="button" data-project="novauEconomics">Architecture Summary &rarr;</button>
+            <button class="btn btn-sm preview-stage-btn" type="button" data-select="novauEconomics">Load in Flowchart &uarr;</button>
+            <span class="btn btn-muted btn-sm" style="cursor:default">Private Repository</span>
+          </div>
+
+          <div class="project-columns">
+            <div class="pao-list">
+              <div class="pao-item">
+                <span class="pao-key">Problem</span>
+                <p class="pao-val">Personal expense tracking in multi-currency economies (VES/USD/EUR with official and P2P rates) breaks when apps require permanent connectivity, lose historical exchange rates, suffer floating-point rounding drift, or fail on long thermal receipts.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Architecture</span>
+                <p class="pao-val">Clean MVVM + UDF native Android app (<strong>Kotlin 2.2, Jetpack Compose, Room, Dagger Hilt, WorkManager, CameraX</strong>). Captures single or multi-part stitched receipts with EXIF &amp; thermal contrast preprocessing, freezes the active <code>ExchangeRateSnapshot</code> (multi-source BCV + 6-exchange P2P median), queues extraction offline via <code>@HiltWorker</code> into a decoupled <code>AIExtractionPort</code> (<strong>Vision LLM</strong> with strict JSON Schema Structured Outputs), and validates every total with a deterministic Kotlin <code>BigDecimal</code> post-processor (<code>|items + taxes - desc - total| &le; 0.02</code>).</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Outcome</span>
+                <p class="pao-val">Validated end-to-end on physical Android hardware over encrypted Tailscale HTTPS with <strong>21/21 unit tests passing</strong> (including <code>MockWebServer</code> contract suites), exact cent-level <code>BigDecimal</code> reconciliation, and full offline queue resilience.</p>
+              </div>
+              <div class="pao-item">
+                <span class="pao-key">Stack</span>
+                <div class="flat-tags">
+                  <span class="flat-tag">Kotlin</span>
+                  <span class="flat-tag">Jetpack Compose</span>
+                  <span class="flat-tag">Room SQLite</span>
+                  <span class="flat-tag">WorkManager</span>
+                  <span class="flat-tag">CameraX</span>
+                  <span class="flat-tag">Dagger Hilt</span>
+                  <span class="flat-tag">Vision LLM (qwen3-vl)</span>
+                  <span class="flat-tag">JSON Schema</span>
+                  <span class="flat-tag">BigDecimal</span>
+                  <span class="flat-tag">Retrofit / OkHttp</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-box">
+                <div class="side-row"><span class="side-k">Repository</span><span class="side-v">Private (NovauTech)</span></div>
+                <div class="side-row"><span class="side-k">Architecture</span><span class="side-v">Offline Queue-First MVVM</span></div>
+                <div class="side-row"><span class="side-k">Verification</span><span class="side-v">21/21 Unit &amp; Contract Tests</span></div>
+                <div class="side-row"><span class="side-k">Diagram</span><span class="side-v"><button class="btn btn-muted btn-sm preview-stage-btn" type="button" data-select="novauEconomics">Load in Flowchart &uarr;</button></span></div>
+              </div>
+              <div class="loom-slot" data-loom-key="novauEconomics">
+                <div class="loom-line">
+                  <span><strong>90s Walkthrough</strong> &mdash; Reserved Loom slot</span>
+                  <span class="loom-code">LOOM_VIDEOS.novauEconomics</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 3: CAPABILITIES & CREDENTIALS ==================== -->
+  <section class="section section-flat" id="capabilities" aria-labelledby="cap-heading">
+    <div class="container">
+      <div class="section-top">
+        <div>
+          <p class="section-eyebrow">Capabilities</p>
+          <h2 id="cap-heading">Core Stack &amp; Certifications</h2>
+        </div>
+        <p>Technical delivery across workflow orchestration, B2B SaaS/ITSM/ERP platforms, backend API integrations, and Anthropic AI credentials.</p>
+      </div>
+
+      <div class="cap-grid">
+        <div class="cap-cell">
+          <div class="cap-idx">01 / AI &amp; AUTOMATION</div>
+          <h3>Workflow &amp; Agent Systems</h3>
+          <p>Event-driven integrations, intelligent routing, custom MCP servers, and API/webhook orchestration.</p>
+          <div class="flat-tags">
+            <span class="flat-tag">Make.com</span>
+            <span class="flat-tag">n8n</span>
+            <span class="flat-tag">Zapier</span>
+            <span class="flat-tag">Anthropic Claude API</span>
+            <span class="flat-tag">MCP Servers</span>
+            <span class="flat-tag">OpenAI API</span>
+            <span class="flat-tag">AI Agents</span>
+            <span class="flat-tag">REST APIs</span>
+            <span class="flat-tag">GraphQL</span>
+            <span class="flat-tag">Webhooks</span>
+          </div>
+        </div>
+
+        <div class="cap-cell">
+          <div class="cap-idx">02 / PLATFORMS</div>
+          <h3>SaaS, ITSM, CRM &amp; ERP</h3>
+          <p>End-to-end architecture, SLA governance, migrations, custom modules, and administrator workshops.</p>
+          <div class="flat-tags">
+            <span class="flat-tag">Freshservice</span>
+            <span class="flat-tag">Freshdesk Omni</span>
+            <span class="flat-tag">Freshsales</span>
+            <span class="flat-tag">Halo ITSM</span>
+            <span class="flat-tag">monday.com</span>
+            <span class="flat-tag">Odoo ERP</span>
+            <span class="flat-tag">Vtiger CRM</span>
+            <span class="flat-tag">NinjaOne</span>
+            <span class="flat-tag">Jira</span>
+            <span class="flat-tag">ClickUp</span>
+            <span class="flat-tag">Amazon Seller Central</span>
+          </div>
+        </div>
+
+        <div class="cap-cell">
+          <div class="cap-idx">03 / ENGINEERING</div>
+          <h3>Backend, Data &amp; Cloud</h3>
+          <p>Custom backend scripting, database systems, operational dashboards, and Tier-2/3 diagnostics.</p>
+          <div class="flat-tags">
+            <span class="flat-tag">Python</span>
+            <span class="flat-tag">JavaScript (Node.js)</span>
+            <span class="flat-tag">SQL &amp; NoSQL</span>
+            <span class="flat-tag">Neo4j</span>
+            <span class="flat-tag">AWS</span>
+            <span class="flat-tag">Google Cloud</span>
+            <span class="flat-tag">Google Admin</span>
+            <span class="flat-tag">Power BI</span>
+            <span class="flat-tag">Git / GitHub</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cred-split">
+        <div>
+          <h3 class="cred-title">Anthropic AI Certifications (04)</h3>
+          <ul class="cred-rows">
+            <li><span>Model Context Protocol (MCP)</span><span class="muted">Anthropic &middot; Custom Context Servers</span></li>
+            <li><span>Claude with the Anthropic API</span><span class="muted">Anthropic &middot; Tool Use &amp; APIs</span></li>
+            <li><span>Claude Code in Action</span><span class="muted">Anthropic &middot; Agentic Workflows</span></li>
+            <li><span>Agent Skills</span><span class="muted">Anthropic &middot; Modular Capabilities</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="cred-title">Verified Credentials &amp; Education</h3>
+          <ul class="cred-rows">
+            <li>
+              <span>English &mdash; C1 Advanced (EF SET 68/100)</span>
+              <a class="link-under" href="https://cert.efset.org/en/DuEkzc" target="_blank" rel="noopener">Verify &nearr;</a>
+            </li>
+            <li><span>Spanish &mdash; Native</span><span class="muted">Bilingual EN/ES Client Delivery</span></li>
+            <li><span>B.S. in Computer Engineering</span><span class="muted">UVM &middot; 2023 &ndash; 2026</span></li>
+            <li><span>1st Place, UVM Robotics Championship</span><span class="muted">2024 Winner &middot; 2023 Organizer</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 4: EXPERIENCE ==================== -->
+  <section class="section" id="experience" aria-labelledby="exp-heading">
+    <div class="container">
+      <div class="section-top">
+        <div>
+          <p class="section-eyebrow">Experience</p>
+          <h2 id="exp-heading">Track Record</h2>
+        </div>
+        <p>3+ years across B2B SaaS implementation, Python/Odoo ERP engineering, cloud administration, and bilingual training.</p>
+      </div>
+
+      <ol class="exp-list">
+        <li class="exp-item">
+          <div class="exp-date">Sep 2025 &ndash; Present<span>Remote &middot; US &amp; LATAM Clients</span></div>
+          <div class="exp-content">
+            <h3>Professional Services Specialist &mdash; GB Advisors</h3>
+            <p>Lead end-to-end B2B implementations across Freshservice, Freshdesk Omnichannel, Freshsales, Halo ITSM, Vtiger, and NinjaOne. Architect Make.com, Zapier, monday.com, REST/Webhook, and custom Anthropic Claude MCP integrations; own Tier-2/3 troubleshooting, technical runbooks, and EN/ES admin workshops.</p>
+          </div>
+        </li>
+        <li class="exp-item">
+          <div class="exp-date">Feb 2025 &ndash; Aug 2025<span>Remote &middot; Spain</span></div>
+          <div class="exp-content">
+            <h3>Python / Odoo Developer &amp; E-Commerce Operations &mdash; OsPrime</h3>
+            <p>Developed backend Python modules and workflows inside Odoo ERP for Spanish SMEs (order processing, inventory control, back-office automation) and managed Amazon Seller Central catalog synchronization.</p>
+          </div>
+        </li>
+        <li class="exp-item">
+          <div class="exp-date">Apr 2024 &ndash; Dec 2024<span>Hybrid &middot; Venezuela</span></div>
+          <div class="exp-content">
+            <h3>Software &amp; Systems Administrator &mdash; Universidad Valle del Momboy</h3>
+            <p>Administered Moodle, Google Workspace / Admin Console, academic databases, AWS cloud services, and Power BI dashboards while owning Tier-2 technical support.</p>
+          </div>
+        </li>
+        <li class="exp-item">
+          <div class="exp-date">Apr 2023 &ndash; Apr 2024<span>Hybrid &middot; Venezuela</span></div>
+          <div class="exp-content">
+            <h3>Emerging Tech &amp; VR Lab Specialist &mdash; Universidad Valle del Momboy</h3>
+            <p>Led hands-on technical onboarding on Meta Quest 2/3 and applied AI tools (Gemini) while building interactive modules in Python, JavaScript, and Unity.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== SECTION 5: CONTACT & FOOTER ==================== -->
+<footer class="contact-footer" id="contact">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <p class="section-eyebrow">Contact</p>
+        <h2>Available for remote implementation &amp; automation roles.</h2>
+        <p>Targeting Junior &amp; Mid-Level AI Automation Specialist, Technical Implementation Specialist, Solutions Engineer, and Workflow Automation Engineer positions.</p>
+        <div class="footer-actions">
+          <a class="btn btn-light btn-sm" href="mailto:jose.s.garcia3400@gmail.com">
+            <svg class="icon" aria-hidden="true"><use href="#icon-mail"/></svg>
+            jose.s.garcia3400@gmail.com &rarr;
+          </a>
+          <button class="btn btn-dark-ghost btn-sm copy-email-btn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+            Copy Email
+          </button>
+          <a class="btn btn-dark-ghost btn-sm" href="https://www.linkedin.com/in/josesgarciac" target="_blank" rel="noopener">
+            <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"/></svg>
+            LinkedIn &nearr;
+          </a>
+          <a class="btn btn-dark-ghost btn-sm" href="https://github.com/jose-s-garcia" target="_blank" rel="noopener">
+            <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+            GitHub &nearr;
+          </a>
+          <a class="btn btn-dark-ghost btn-sm" href="./assets/Jose-Simon-Garcia-Resume.pdf" download="Jose-Simon-Garcia-Resume.pdf">
+            <svg class="icon" aria-hidden="true"><use href="#icon-resume"/></svg>
+            Resume PDF
+          </a>
+        </div>
+      </div>
+
+      <dl class="footer-facts">
+        <div>
+          <dt>Time Zone &amp; Overlap</dt>
+          <dd>UTC-4 &middot; 100% US EST Overlap &middot; EU Afternoon Overlap</dd>
+        </div>
+        <div>
+          <dt>Languages</dt>
+          <dd>English (C1 Advanced, EF SET 68/100) &middot; Spanish (Native)</dd>
+        </div>
+        <div>
+          <dt>Remote Setup</dt>
+          <dd>Dedicated Fiber Internet + UPS Power Backup</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="footer-meta">
+      <span>&copy; <span id="year">2026</span> Jose Simón García</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ==================== BLUEPRINT & JSON INSPECTOR MODAL ==================== -->
+<div class="modal-backdrop" id="projectModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">Project Inspector</h3>
+        <p class="modal-sub" id="modalSubtitle"></p>
+      </div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-tabs" role="tablist" id="modalTabs"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  /* =========================================================================
+     LOOM WALKTHROUGH CONFIG
+     Paste your Loom share or embed URLs below (e.g. "https://www.loom.com/share/ID").
+     ========================================================================= */
+  var LOOM_VIDEOS = {
+    freshdeskSlack: "",
+    mondayFreshdesk: "",
+    erpPosSync: "",
+    novauTech: "",
+    novauEconomics: ""
+  };
+
+  var EMAIL = "jose.s.garcia3400@gmail.com";
+  var PROJECT_KEYS = ["freshdeskSlack", "mondayFreshdesk", "erpPosSync", "novauTech", "novauEconomics"];
+
+  /* Full Flat Palantir-Style Flowcharts for the Right-Hand Overview Square & Modal */
+  var PROJECTS = {
+    freshdeskSlack: {
+      index: "01",
+      stageLabel: "01 // PAYFLOW — OMNICHANNEL ESCALATION FLOWCHART",
+      caption: "Zero-middleware Freshdesk Omni ↔ Slack escalation (Option B · Free Slack) with deterministic L2-OK return loop.",
+      sectionHref: "#project-01",
+      title: "Omnichannel L1-to-L2 Payment Escalation via Slack",
+      subtitle: "SOLUTIONS ARCHITECTURE SPEC // PAYFLOW // FRESHDESK OMNI PRO + SLACK",
+      githubUrl: "https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/freshdesk-slack-escalation",
+      liveUrl: "./freshdesk-slack-escalation/index.html",
+      jsonPath: null,
+      flowchartSvg:
+        '<svg class="stage-svg" viewBox="4 10 512 360" role="img" aria-label="PayFlow bidirectional Freshdesk Omni and Slack escalation architecture">' +
+          '<defs>' +
+            '<filter id="sh1" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.055"/></filter>' +
+            '<marker id="m1-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#2A70E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m1-dk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#343B46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m1-mu" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#9AA3B0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+          '</defs>' +
+
+          '<!-- Row 1: Intake, Hygiene Guard & Q&A Loop -->' +
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card" x="14" y="20" width="148" height="54" rx="6"/>' +
+            '<rect class="s-ico-bg" x="23" y="35" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M30,43 h10 a2,2 0 0 1 2,2 v5 a2,2 0 0 1 -2,2 h-5 l-3,2.5 v-2.5 h-2 a2,2 0 0 1 -2,-2 v-5 a2,2 0 0 1 2,-2 z"/>' +
+            '<text class="s-title" x="55" y="44">WhatsApp</text>' +
+            '<text class="s-sub" x="55" y="59">AI &rarr; L1 triage</text>' +
+          '</g>' +
+
+          '<rect class="s-zone-dash" x="186" y="20" width="148" height="54" rx="6"/>' +
+          '<rect class="s-ico-bg" x="195" y="35" width="24" height="24" rx="5"/>' +
+          '<path class="s-ico" d="M207,41 l5,2 v4 c0,3.2 -2.2,5.4 -5,6.3 c-2.8,-0.9 -5,-3.1 -5,-6.3 v-4 z"/>' +
+          '<text class="s-title" x="227" y="44">Rule Guards</text>' +
+          '<text class="s-sub" x="227" y="59">Skip Pending/Reopen</text>' +
+
+          '<rect class="s-zone-dash" x="358" y="20" width="148" height="54" rx="6"/>' +
+          '<rect class="s-ico-bg" x="367" y="35" width="24" height="24" rx="5"/>' +
+          '<path class="s-ico" d="M374,46 a5,5 0 0 1 8.8,-2.5 M384,48 a5,5 0 0 1 -8.8,2.5 M383,41 v3 h-3 M375,53 v-3 h3"/>' +
+          '<text class="s-title" x="399" y="44">Thread Q&amp;A</text>' +
+          '<text class="s-sub" x="399" y="59">Stays Escalated</text>' +
+
+          '<!-- Vertical Connectors Row 1 <-> Row 2 -->' +
+          '<path class="s-wire-hi" d="M88,74 V119" marker-end="url(#m1-hi)"/>' +
+          '<circle class="s-dot-hi" cx="88" cy="74" r="2.5"/>' +
+          '<rect class="s-pill-hi" x="58" y="87" width="60" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt-hi" x="88" y="98.5" text-anchor="middle">Needs L2</text>' +
+
+          '<path class="s-wire-dash" d="M260,74 V119" marker-end="url(#m1-mu)"/>' +
+
+          '<path class="s-wire-dash" d="M432,121 V76" marker-end="url(#m1-mu)"/>' +
+          '<rect class="s-pill" x="399" y="87" width="66" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt" x="432" y="98.5" text-anchor="middle">No token</text>' +
+
+          '<!-- Row 2: Escalation Highway -->' +
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card-hi" x="14" y="121" width="148" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="23" y="138" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M31,154 l8,-8 M34,146 h5 v5"/>' +
+            '<text class="s-title" x="55" y="146">L1 Escalates</text>' +
+            '<text class="s-sub-hi" x="55" y="162">Note &le; 250 chars</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M162,150 H184" marker-end="url(#m1-hi)"/>' +
+          '<circle class="s-dot-hi" cx="162" cy="150" r="2.5"/>' +
+
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card-dark" x="186" y="121" width="148" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg-dark" x="195" y="138" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-dark" d="M208,144 l-4.5,6.5 h4 l-1,5.5 l5,-7 h-4 z"/>' +
+            '<text class="s-title-inv" x="227" y="146">Rule 1 &middot; Bridge</text>' +
+            '<text class="s-sub-inv" x="227" y="162">Keeps L1 owner</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M334,150 H356" marker-end="url(#m1-hi)"/>' +
+          '<circle class="s-dot-hi" cx="334" cy="150" r="2.5"/>' +
+
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card-hi" x="358" y="121" width="148" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="367" y="138" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M376,145 v10 M382,145 v10 M374,148 h10 M374,152 h10"/>' +
+            '<text class="s-title" x="399" y="146">Slack App</text>' +
+            '<text class="s-sub-hi" x="399" y="162">#l2-payments (Free)</text>' +
+          '</g>' +
+
+          '<!-- Vertical Connector Row 2 -> Row 3 -->' +
+          '<path class="s-wire-dark" d="M432,179 V228" marker-end="url(#m1-dk)"/>' +
+          '<circle class="s-dot-dark" cx="432" cy="179" r="2.5"/>' +
+          '<rect class="s-pill" x="399" y="194" width="66" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt" x="432" y="205.5" text-anchor="middle">L2-OK fix</text>' +
+
+          '<!-- Row 3: Deterministic Return Loop -->' +
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card" x="358" y="230" width="148" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="367" y="247" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M374,259 l3,3 l7,-7"/>' +
+            '<text class="s-title" x="399" y="255">L2 Replies</text>' +
+            '<text class="s-sub" x="399" y="271">Posts L2-OK token</text>' +
+          '</g>' +
+
+          '<path class="s-wire-dark" d="M358,259 H336" marker-end="url(#m1-dk)"/>' +
+          '<circle class="s-dot-dark" cx="358" cy="259" r="2.5"/>' +
+
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card" x="186" y="230" width="148" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="195" y="247" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M212,254 v4 a2,2 0 0 1 -2,2 h-8 M205,257 l-3,3 l3,3"/>' +
+            '<text class="s-title" x="227" y="255">Rule 2 &middot; Return</text>' +
+            '<text class="s-sub" x="227" y="271">Reassigns + emails</text>' +
+          '</g>' +
+
+          '<path class="s-wire-dark" d="M186,259 H164" marker-end="url(#m1-dk)"/>' +
+          '<circle class="s-dot-dark" cx="186" cy="259" r="2.5"/>' +
+
+          '<g filter="url(#sh1)">' +
+            '<rect class="s-card" x="14" y="230" width="148" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="23" y="247" width="24" height="24" rx="5"/>' +
+            '<circle class="s-ico" cx="35" cy="259" r="5.5"/>' +
+            '<path class="s-ico" d="M32.5,259 l1.8,1.8 l3.5,-3.6"/>' +
+            '<text class="s-title" x="55" y="255">L1 Resolves</text>' +
+            '<text class="s-sub" x="55" y="271">/retry &middot; SLA stops</text>' +
+          '</g>' +
+
+          '<!-- Governance Strip -->' +
+          '<rect class="s-zone" x="14" y="316" width="492" height="44" rx="6"/>' +
+          '<path class="s-ico" d="M28,339 h9 v6 h-9 z M30,339 v-2.5 a2.5,2.5 0 0 1 5,0 v2.5"/>' +
+          '<text class="s-sub" x="48" y="341.5">Permanent Freshdesk audit trail (&gt;90d Slack cap)</text>' +
+          '<rect class="s-pill-hi" x="378" y="328" width="116" height="20" rx="10"/>' +
+          '<text class="s-pill-txt-hi" x="436" y="341" text-anchor="middle">Option A: Deno SDK</text>' +
+        '</svg>',
+      highlights: [
+        "<strong>Business-Constraint Trade-Offs:</strong> Evaluates Paid-Slack custom Deno SDK workflows against Free-Slack official app integration across licensing, latency, 250-char note limits, and maintenance effort.",
+        "<strong>Rule-Hygiene &amp; SLA Preservation:</strong> Excludes Escalated tickets from Pending and Customer-Reply Reopen rules so merchant replies during L2 investigation never break state.",
+        "<strong>Deterministic Return Signals:</strong> Plain-text tokens (<code>L2-OK</code> in Option B, <code>L2-SLACK</code> prefix in Option A) separate follow-up questions from final resolution.",
+        "<strong>UAT &amp; Risk Governance:</strong> Documents API rate limits (Freshdesk 1,000 webhooks/hr; Slack 1 req/s), unlicensed L2 seat verification, 90-day Free Slack retention boundaries, and <code>curl</code> unit tests."
+      ],
+      setupHtml:
+        '<ol style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--ink-2)">' +
+          '<li>Open the full interactive deliverable at <a href="./freshdesk-slack-escalation/index.html" style="text-decoration:underline"><strong>./freshdesk-slack-escalation/index.html</strong></a>.</li>' +
+          '<li>Toggle between <strong>Option B (Selected &middot; Free Slack)</strong> and <strong>Option A (Reference &middot; Paid Slack)</strong> using the architecture switcher.</li>' +
+          '<li>Click any numbered node in the 17-step SVG swimlanes to inspect the exact automation rule payload or walkthrough step.</li>' +
+        '</ol>'
+    },
+
+    mondayFreshdesk: {
+      index: "02",
+      stageLabel: "02 // SWIFTFRIGHT — MONDAY.COM ↔ FRESHDESK FLOWCHART",
+      caption: "Event-driven Make.com scenario using monday.com GraphQL, dynamic Freshdesk group mapping, and a 3-condition delivery guard.",
+      sectionHref: "#project-02",
+      title: "monday.com (GraphQL) ↔ Freshdesk Real-Time Logistics Sync",
+      subtitle: "MAKE.COM BLUEPRINT // SWIFTFRIGHT LOGISTICS // GRAPHQL + FRESHDESK REST API",
+      githubUrl: "https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/monday-freshdesk-sync",
+      jsonPath: "./monday-freshdesk-sync/monday-freshdesk-logistics-sync.json",
+      jsonFilename: "monday-freshdesk-logistics-sync.json",
+      flowchartSvg:
+        '<svg class="stage-svg" viewBox="4 12 512 362" role="img" aria-label="SwiftFreight Make.com monday.com GraphQL fan-out router to Freshdesk">' +
+          '<defs>' +
+            '<filter id="sh2" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.055"/></filter>' +
+            '<marker id="m2-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#2A70E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m2-dk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#343B46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m2-wi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#9AA3B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+          '</defs>' +
+
+          '<!-- Left Column: Intake & GraphQL Enrichment -->' +
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card" x="14" y="88" width="152" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="23" y="105" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M29,117 h2.5 l1.8,-4 l2.4,8 l1.8,-4 h2.5"/>' +
+            '<text class="s-title" x="55" y="113">monday.com</text>' +
+            '<text class="s-sub" x="55" y="128">Instant board hook</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M90,146 V186" marker-end="url(#m2-hi)"/>' +
+          '<circle class="s-dot-hi" cx="90" cy="146" r="2.5"/>' +
+          '<rect class="s-pill-hi" x="64" y="157" width="52" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt-hi" x="90" y="168.5" text-anchor="middle">pulseId</text>' +
+
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card-hi" x="14" y="188" width="152" height="62" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="23" y="207" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M32,216 l-3,3 l3,3 M38,216 l3,3 l-3,3 M36,214 l-2,10"/>' +
+            '<text class="s-title" x="55" y="215">GraphQL Fetch</text>' +
+            '<text class="s-sub-hi" x="55" y="231">Clean text &amp; values</text>' +
+          '</g>' +
+
+          '<!-- Curve from GraphQL into Central Router Hub -->' +
+          '<path class="s-wire-hi" d="M166,219 C184,219 180,168 194,168" marker-end="url(#m2-hi)"/>' +
+          '<circle class="s-dot-hi" cx="166" cy="219" r="2.5"/>' +
+
+          '<!-- Central Make.com Router Hub -->' +
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card-dark" x="196" y="144" width="48" height="48" rx="10"/>' +
+            '<path class="s-ico-dark" d="M212,168 h5 l4,-6 h5 M217,168 l4,6 h5 M224,160 l2,2 l-2,2 M224,172 l2,2 l-2,2"/>' +
+          '</g>' +
+          '<text class="s-zone-lbl" x="220" y="207" text-anchor="middle">ROUTER</text>' +
+
+          '<!-- 4 Silky Cubic Bezier Fan-Out Curves -->' +
+          '<path class="s-wire-hi" d="M244,158 C268,158 260,52 284,52" marker-end="url(#m2-hi)"/>' +
+          '<path class="s-wire" d="M244,165 C266,165 262,128 284,128" marker-end="url(#m2-wi)"/>' +
+          '<path class="s-wire-dark" d="M244,172 C266,172 262,204 284,204" marker-end="url(#m2-dk)"/>' +
+          '<path class="s-wire" d="M244,179 C268,179 260,280 284,280" marker-end="url(#m2-wi)"/>' +
+          '<circle class="s-dot-hi" cx="244" cy="158" r="2.2"/>' +
+          '<circle class="s-dot-dark" cx="244" cy="172" r="2.2"/>' +
+
+          '<!-- Right Column: 4 Freshdesk Pipeline Outcomes -->' +
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card-hi" x="286" y="22" width="220" height="60" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="296" y="40" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M304,56 v-1 a3,3 0 0 1 6,0 v1 M307,50 a2,2 0 1 0 0,-4 a2,2 0 0 0 0,4 M312,50 a1.8,1.8 0 1 0 0,-3.6"/>' +
+            '<text class="s-title" x="329" y="48">Dynamic Group Move</text>' +
+            '<text class="s-sub-hi" x="329" y="64">GET /admin/groups + private note</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card" x="286" y="98" width="220" height="60" rx="6"/>' +
+            '<rect class="s-ico-bg" x="296" y="116" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M302,123 h12 v10 h-12 z M302,124 l6,4.5 l6,-4.5"/>' +
+            '<text class="s-title" x="329" y="124">Column HTML Replies</text>' +
+            '<text class="s-sub" x="329" y="140">Estado &middot; Tipo &middot; Destino updates</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card" x="286" y="174" width="220" height="60" rx="6"/>' +
+            '<rect class="s-ico-bg" x="296" y="192" width="24" height="24" rx="5"/>' +
+            '<circle class="s-ico" cx="308" cy="204" r="5.5"/>' +
+            '<path class="s-ico" d="M305.5,204 l1.8,1.8 l3.5,-3.6"/>' +
+            '<text class="s-title" x="329" y="200">3-Guard Auto-Resolve</text>' +
+            '<text class="s-sub" x="329" y="216">Destino + Entregado &rarr; status 4</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh2)">' +
+            '<rect class="s-card" x="286" y="250" width="220" height="60" rx="6"/>' +
+            '<rect class="s-ico-bg" x="296" y="268" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M304,274 h7 l3,3 v9 h-10 z M311,274 v3 h3"/>' +
+            '<text class="s-title" x="329" y="276">Dispatch &amp; Incidents</text>' +
+            '<text class="s-sub" x="329" y="292">8-col summary or incident ack</text>' +
+          '</g>' +
+
+          '<!-- Fault Tolerance Footer -->' +
+          '<rect class="s-zone" x="14" y="328" width="492" height="36" rx="6"/>' +
+          '<path class="s-ico" d="M32,340 l5,2 v3.5 c0,3 -2,5 -5,6 c-3,-1 -5,-3 -5,-6 v-3.5 z"/>' +
+          '<text class="s-sub" x="48" y="349.5">Resilience: Ignore error handlers on all 6 Freshdesk writes prevent non-ticket halts</text>' +
+        '</svg>',
+      highlights: [
+        "<strong>Custom monday.com GraphQL Query:</strong> Fetches both <code>text</code> and <code>value</code> on <code>column_values</code> so Make's <code>get(map(...))</code> returns clean strings without JSON-escaped quotes.",
+        "<strong>Zero Hardcoded Group IDs:</strong> Calls Freshdesk <code>GET /api/v2/admin/groups</code> dynamically and maps destination monday.com group title &rarr; Freshdesk <code>group_id</code>.",
+        "<strong>Private Audit Trail:</strong> Writes internal group reassignments as <code>private: true</code> notes so operational details and IDs never leak to customers.",
+        "<strong>Duplicate-Notification Guard:</strong> Delivery resolution requires all 3 conditions (<code>groupName='Destino'</code>, <code>columnTitle='Estado'</code>, <code>value='Entregado'</code>).",
+        "<strong>Resilient Execution:</strong> Attaches <code>builtin:Ignore</code> handlers to Freshdesk ticket lookups so non-ticket monday.com items never halt the scenario."
+      ],
+      setupHtml:
+        '<ol style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--ink-2)">' +
+          '<li>In Make.com, create a new Scenario &rarr; <strong>More (...) &rarr; Import Blueprint</strong> and upload <code>monday-freshdesk-logistics-sync.json</code>.</li>' +
+          '<li>Reconnect your <strong>monday.com</strong> webhook/API connection and <strong>Freshdesk</strong> API connection + Basic Auth keychain.</li>' +
+          '<li>Replace <code>https://your-subdomain.freshdesk.com</code> in Module 25 with your Freshdesk domain.</li>' +
+          '<li>Update placeholder column IDs (<code>col_customer_name</code>, <code>col_origin</code>, <code>col_destination</code>, etc.) and Incident Board ID (<code>9990000001</code>) to match your board schema.</li>' +
+        '</ol>',
+      fallbackSnippet: JSON.stringify({
+        name: "Monday.com - Freshdesk | Real-Time Logistics Ticket Sync (Sanitized)",
+        highlight_graphql_query: "query { items(ids: [{{5.event.pulseId}}]) { name column_values { column { title } id type text value } } }",
+        highlight_dynamic_group_map: "{{first(map(25.data; \"id\"; \"name\"; 5.event.destGroup.title))}}",
+        highlight_delivery_guard: ["groupName == 'Destino'", "columnTitle == 'Estado'", "value.label.text == 'Entregado'"],
+        note: "Open via HTTP/GitHub Pages or click 'Download .json' to inspect all 762 lines of the blueprint."
+      }, null, 2)
+    },
+
+    erpPosSync: {
+      index: "03",
+      stageLabel: "03 // CLOUD ERP → RETAIL POS FLOWCHART",
+      caption: "Sequential Make.com + OAuth2 catalog sync handling simple items and nested parent-child composite kits with bi-directional ID writeback.",
+      sectionHref: "#project-03",
+      title: "Cloud ERP → Retail POS Simple & Composite Kit Sync",
+      subtitle: "MAKE.COM BLUEPRINT // REST API + OAUTH2 // SEQUENTIAL COMPOSITE KIT BUILDER",
+      githubUrl: "https://github.com/jose-s-garcia/jose-s-garcia.github.io/tree/main/erp-pos-composite-sync",
+      jsonPath: "./erp-pos-composite-sync/erp-pos-composite-kit-sync.json",
+      jsonFilename: "erp-pos-composite-kit-sync.json",
+      flowchartSvg:
+        '<svg class="stage-svg" viewBox="1 6 512 358" role="img" aria-label="Cloud ERP to Retail POS two-track composite kit and simple item sync">' +
+          '<defs>' +
+            '<filter id="sh3" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.055"/></filter>' +
+            '<marker id="m3-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#2A70E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m3-dk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#343B46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m3-wi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#9AA3B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+          '</defs>' +
+
+          '<!-- Top Intake & 1x Category Cache -->' +
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card" x="24" y="16" width="224" height="54" rx="6"/>' +
+            '<rect class="s-ico-bg" x="34" y="31" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M40,40 h12 M40,44 h8 M40,48 h10"/>' +
+            '<text class="s-title" x="67" y="40">ERP Hook &amp; POS Dedupe</text>' +
+            '<text class="s-sub" x="67" y="55">Fetch item + subitems &middot; Resume 404</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M248,43 H274" marker-end="url(#m3-hi)"/>' +
+          '<circle class="s-dot-hi" cx="248" cy="43" r="2.5"/>' +
+
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card-hi" x="276" y="16" width="226" height="54" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="286" y="31" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M298,37 l6,3 l-6,3 l-6,-3 z M292,43 l6,3 l6,-3 M292,46.5 l6,3 l6,-3"/>' +
+            '<text class="s-title" x="319" y="40">1&times; Category Cache</text>' +
+            '<text class="s-sub-hi" x="319" y="55">Pre-router OAuth2 lookup (&minus;N calls)</text>' +
+          '</g>' +
+
+          '<!-- Branching Router Wires -->' +
+          '<path class="s-wire-hi" d="M389,70 V86 H264 V104" marker-end="url(#m3-hi)"/>' +
+          '<circle class="s-dot-hi" cx="389" cy="70" r="2.5"/>' +
+          '<rect class="s-pill-hi" x="294" y="77" width="60" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt-hi" x="324" y="88.5" text-anchor="middle">type = kit</text>' +
+
+          '<path class="s-wire-dash" d="M264,86 H11 V328 H22" marker-end="url(#m3-wi)"/>' +
+
+          '<!-- Track 1: Composite Kit Sequential Zone -->' +
+          '<rect class="s-zone" x="24" y="106" width="478" height="162" rx="8"/>' +
+          '<text class="s-zone-lbl" x="36" y="123">COMPOSITE KIT &middot; SEQUENTIAL 2-PHASE ROUTER</text>' +
+
+          '<!-- Phase 1: Child Components -->' +
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card-dark" x="36" y="133" width="138" height="50" rx="6"/>' +
+            '<rect class="s-ico-bg-dark" x="44" y="146" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-dark" d="M51,156 a5,5 0 0 1 9,-2 M61,160 a5,5 0 0 1 -9,2"/>' +
+            '<text class="s-title-inv" x="75" y="155">Child Loop</text>' +
+            '<text class="s-sub-inv" x="75" y="170">Each subitem</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M174,158 H192" marker-end="url(#m3-hi)"/>' +
+
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card" x="194" y="133" width="138" height="50" rx="6"/>' +
+            '<rect class="s-ico-bg" x="202" y="146" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M214,162 v-8 M211,157 l3,-3 l3,3 M209,163 h10"/>' +
+            '<text class="s-title" x="233" y="155">POST Child</text>' +
+            '<text class="s-sub" x="233" y="170">Escape quotes</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M332,158 H350" marker-end="url(#m3-hi)"/>' +
+
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card-hi" x="352" y="133" width="138" height="50" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="360" y="146" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M367,153 h10 v10.5 l-5,-3 l-5,3 z"/>' +
+            '<text class="s-title" x="391" y="155">Save Variant</text>' +
+            '<text class="s-sub-hi" x="391" y="170">UUID + SetVar</text>' +
+          '</g>' +
+
+          '<!-- Phase 1 -> Phase 2 Handoff -->' +
+          '<path class="s-wire-hi" d="M421,183 V195 H144 V204" marker-end="url(#m3-hi)"/>' +
+          '<rect class="s-pill-hi" x="220" y="186" width="110" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt-hi" x="275" y="197.5" text-anchor="middle">components_json</text>' +
+
+          '<!-- Phase 2: Parent Assembly (2 Spacious Cards) -->' +
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card" x="36" y="206" width="218" height="50" rx="6"/>' +
+            '<rect class="s-ico-bg" x="46" y="219" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M58,225 l6,3 v6 l-6,3 l-6,-3 v-6 z M58,231 v6 M52,228 l6,3 l6,-3"/>' +
+            '<text class="s-title" x="79" y="228">POST Composite Parent</text>' +
+            '<text class="s-sub" x="79" y="243">Injects child variant_ids</text>' +
+          '</g>' +
+
+          '<path class="s-wire-dark" d="M254,231 H270" marker-end="url(#m3-dk)"/>' +
+          '<circle class="s-dot-dark" cx="254" cy="231" r="2.5"/>' +
+
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card" x="272" y="206" width="218" height="50" rx="6"/>' +
+            '<rect class="s-ico-bg" x="282" y="219" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M289,229 h10 l-2.5,-2.5 M299,233 h-10 l2.5,2.5"/>' +
+            '<text class="s-title" x="315" y="228">Parent UUID Writeback</text>' +
+            '<text class="s-sub" x="315" y="243">Saves POS ID in Cloud ERP</text>' +
+          '</g>' +
+
+          '<!-- Track 2: Simple Product Path -->' +
+          '<text class="s-zone-lbl" x="24" y="294">SIMPLE PRODUCT PATH (TYPE = PRODUCT)</text>' +
+
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card" x="24" y="302" width="224" height="52" rx="6"/>' +
+            '<rect class="s-ico-bg" x="34" y="316" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M46,322 l5,2.8 v5.4 l-5,2.8 l-5,-2.8 v-5.4 z"/>' +
+            '<text class="s-title" x="67" y="325">Normalize &amp; POST Item</text>' +
+            '<text class="s-sub" x="67" y="340">Null category &middot; unit flag &middot; stock</text>' +
+          '</g>' +
+
+          '<path class="s-wire-dark" d="M248,328 H274" marker-end="url(#m3-dk)"/>' +
+          '<circle class="s-dot-dark" cx="248" cy="328" r="2.5"/>' +
+
+          '<g filter="url(#sh3)">' +
+            '<rect class="s-card" x="276" y="302" width="226" height="52" rx="6"/>' +
+            '<rect class="s-ico-bg" x="286" y="316" width="24" height="24" rx="5"/>' +
+            '<circle class="s-ico" cx="298" cy="328" r="5.5"/>' +
+            '<path class="s-ico" d="M295.5,328 l1.8,1.8 l3.5,-3.6"/>' +
+            '<text class="s-title" x="319" y="325">Bi-Directional Writeback</text>' +
+            '<text class="s-sub" x="319" y="340">Updates ERP custom field UUID</text>' +
+          '</g>' +
+        '</svg>',
+      highlights: [
+        "<strong>Parent-Child Composite Orchestration:</strong> Sequential router uses <code>Iterator</code> + <code>TextAggregator</code> + <code>SetVariable</code>/<code>GetVariable</code> to create child components first, capture each <code>variant_id</code>, and assemble the parent kit in one run.",
+        "<strong>API Call Optimization:</strong> Queries Retail POS <code>GET /v1.0/categories</code> once before routing rather than repeating calls inside the subitem loop—eliminating N+2 redundant requests.",
+        "<strong>Bi-Directional ID Writeback:</strong> Writes generated POS UUIDs back to the Cloud ERP custom field on each individual child subitem (<code>{{25.item.id}}</code>) as well as the parent kit (<code>{{5.id}}</code>).",
+        "<strong>Defensive Error Resilience:</strong> <code>Resume</code> handlers catch unsynced lookups and blank ERP categories, converting missing categories to valid JSON <code>null</code> and escaping double quotes."
+      ],
+      setupHtml:
+        '<ol style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--ink-2)">' +
+          '<li>Import <code>erp-pos-composite-kit-sync.json</code> into Make.com (<strong>Create new scenario &rarr; Import Blueprint</strong>) and bind the generic <code>cloud_erp</code> / <code>retail_pos</code> modules.</li>' +
+          '<li>Connect your <strong>Cloud ERP</strong> API account and <strong>Retail POS OAuth2</strong> connection.</li>' +
+          '<li>Replace <code>CUSTOM_FIELD_POS_ITEM_ID</code> with your ERP custom field ID and <code>00000000-0000-4000-8000-000000000001</code> with your target POS <code>store_id</code>.</li>' +
+          '<li>Trigger via webhook payload: <code>{"item_id": "&lt;erp_item_id&gt;"}</code>.</li>' +
+        '</ol>',
+      fallbackSnippet: JSON.stringify({
+        name: "Cloud ERP to Retail POS | Simple & Composite Kit Sync (Sanitized)",
+        highlight_component_aggregator: "{\"variant_id\":\"{{38.body.variants[].variant_id}}\",\"quantity\":{{25.quantity}}}",
+        highlight_parent_composite_payload: {
+          item_name: "{{replace(5.name; \"\\\"\"; \"\\\\\\\"\")}}",
+          category_id: "{{55.category_json}}",
+          is_composite: true,
+          components: "[{{60.components_json}}]"
+        },
+        note: "Open via HTTP/GitHub Pages or click 'Download .json' to inspect all 849 lines of the blueprint."
+      }, null, 2)
+    },
+
+    novauTech: {
+      index: "04",
+      stageLabel: "04 // NOVAUTECH — FULL-STACK PLATFORM & CMS FLOWCHART",
+      caption: "Bilingual ES/EN React 19 + Express 5 corporate platform with custom /admin CMS, WebP pipeline, and cookie-free analytics (Private Repo).",
+      sectionHref: "#project-04",
+      title: "NovauTech — Bilingual Corporate Platform, Custom CMS & Analytics",
+      subtitle: "FULL-STACK WEB PLATFORM // PRIVATE REPOSITORY // LIVE AT NOVAUTECH.COM",
+      githubUrl: null,
+      liveUrl: "https://novautech.com/",
+      liveExternal: true,
+      liveBtnLabel: "Visit novautech.com ↗",
+      jsonPath: null,
+      flowchartSvg:
+        '<svg class="stage-svg" viewBox="4 6 512 373" role="img" aria-label="NovauTech 3-tier full-stack platform, CMS, WebP pipeline, and cookie-free analytics">' +
+          '<defs>' +
+            '<filter id="sh4" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.055"/></filter>' +
+            '<marker id="m4-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#2A70E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m4-dk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#343B46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m4-wi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#9AA3B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+          '</defs>' +
+
+          '<!-- Tier 1: Client Surfaces -->' +
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card" x="16" y="16" width="236" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="26" y="33" width="24" height="24" rx="5"/>' +
+            '<circle class="s-ico" cx="38" cy="45" r="5.5"/>' +
+            '<path class="s-ico" d="M32.5,45 h11 M38,39.5 a8,8 0 0 1 0,11 a8,8 0 0 1 0,-11"/>' +
+            '<text class="s-title" x="59" y="42">Public Bilingual SPA</text>' +
+            '<text class="s-sub" x="59" y="57">novautech.com &middot; React 19 &middot; ES/EN</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card-hi" x="268" y="16" width="236" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="278" y="33" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M285,40 h4 v4 h-4 z M291,40 h4 v6 h-4 z M285,46 h4 v4 h-4 z M291,48 h4 v2 h-4 z"/>' +
+            '<text class="s-title" x="311" y="42">Protected /admin CMS</text>' +
+            '<text class="s-sub-hi" x="311" y="57">KPIs &middot; Markdown news &middot; Lead CSV</text>' +
+          '</g>' +
+
+          '<path class="s-wire" d="M134,74 V112" marker-end="url(#m4-wi)"/>' +
+          '<circle class="s-dot" cx="134" cy="74" r="2.5"/>' +
+          '<rect class="s-pill" x="98" y="84" width="72" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt" x="134" y="95.5" text-anchor="middle">Same-origin</text>' +
+
+          '<path class="s-wire-hi" d="M386,74 V112" marker-end="url(#m4-hi)"/>' +
+          '<circle class="s-dot-hi" cx="386" cy="74" r="2.5"/>' +
+          '<rect class="s-pill-hi" x="351" y="84" width="70" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt-hi" x="386" y="95.5" text-anchor="middle">JWT cookie</text>' +
+
+          '<!-- Tier 2: Single-Process Express 5 Server -->' +
+          '<rect class="s-zone" x="16" y="114" width="488" height="122" rx="8"/>' +
+          '<text class="s-zone-lbl" x="28" y="130">NODE 22 + EXPRESS 5 &middot; SINGLE RAILWAY PROCESS</text>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card-dark" x="28" y="139" width="464" height="40" rx="6"/>' +
+            '<rect class="s-ico-bg-dark" x="37" y="147" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-dark" d="M49,153 l4.5,1.8 v3.5 c0,2.8 -1.8,4.6 -4.5,5.5 c-2.7,-0.9 -4.5,-2.7 -4.5,-5.5 v-3.5 z"/>' +
+            '<text class="s-title-inv" x="70" y="163">Security &amp; Validation</text>' +
+            '<text class="s-sub-inv" x="480" y="162.5" text-anchor="end">Helmet &middot; Rate Limit &middot; Zod &middot; HttpOnly JWT + bcrypt</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card" x="28" y="187" width="146" height="38" rx="6"/>' +
+            '<text class="s-title" x="101" y="204" text-anchor="middle">/api/public/*</text>' +
+            '<text class="s-sub" x="101" y="218" text-anchor="middle">Config &middot; News &middot; Leads</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card" x="187" y="187" width="146" height="38" rx="6"/>' +
+            '<text class="s-title" x="260" y="204" text-anchor="middle">/api/auth/*</text>' +
+            '<text class="s-sub" x="260" y="218" text-anchor="middle">bcrypt &middot; Session cookie</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card-hi" x="346" y="187" width="146" height="38" rx="6"/>' +
+            '<text class="s-title" x="419" y="204" text-anchor="middle">/api/admin/*</text>' +
+            '<text class="s-sub-hi" x="419" y="218" text-anchor="middle">CMS CRUD &middot; Uploads</text>' +
+          '</g>' +
+
+          '<path class="s-wire" d="M101,236 V268" marker-end="url(#m4-wi)"/>' +
+          '<circle class="s-dot" cx="101" cy="236" r="2.5"/>' +
+          '<path class="s-wire-hi" d="M260,236 V268" marker-end="url(#m4-hi)"/>' +
+          '<circle class="s-dot-hi" cx="260" cy="236" r="2.5"/>' +
+          '<path class="s-wire-dark" d="M419,236 V268" marker-end="url(#m4-dk)"/>' +
+          '<circle class="s-dot-dark" cx="419" cy="236" r="2.5"/>' +
+
+          '<!-- Tier 3: Persistent /data Volume -->' +
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card" x="16" y="270" width="154" height="72" rx="6"/>' +
+            '<rect class="s-ico-bg" x="26" y="280" width="22" height="22" rx="5"/>' +
+            '<path class="s-ico" d="M32,288 c0,-1.5 2.2,-2.2 5,-2.2 s5,0.7 5,2.2 v6 c0,1.5 -2.2,2.2 -5,2.2 s-5,-0.7 -5,-2.2 z M32,291 c0,1.4 2.2,2 5,2 s5,-0.6 5,-2"/>' +
+            '<text class="s-zone-lbl" x="55" y="294">/DATA</text>' +
+            '<text class="s-title" x="26" y="317">db.json Store</text>' +
+            '<text class="s-sub" x="26" y="332">Bilingual CMS &amp; leads</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card-hi" x="183" y="270" width="154" height="72" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="193" y="280" width="22" height="22" rx="5"/>' +
+            '<path class="s-ico-hi" d="M199,286 h10 v10 h-10 z M201,294 l2.5,-2.5 l2,2 l2.5,-3 l1,1.5"/>' +
+            '<text class="s-zone-lbl" x="222" y="294">/UPLOADS</text>' +
+            '<text class="s-title" x="193" y="317">WebP Pipeline</text>' +
+            '<text class="s-sub-hi" x="193" y="332">Magic-byte &middot; &le;2K &middot; lock</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh4)">' +
+            '<rect class="s-card" x="350" y="270" width="154" height="72" rx="6"/>' +
+            '<rect class="s-ico-bg" x="360" y="280" width="22" height="22" rx="5"/>' +
+            '<path class="s-ico" d="M366,295 v-4 M371,295 v-7 M376,295 v-5"/>' +
+            '<text class="s-zone-lbl" x="389" y="294">ANALYTICS</text>' +
+            '<text class="s-title" x="360" y="317">Cookie-Free Stats</text>' +
+            '<text class="s-sub" x="360" y="332">Daily hash &middot; zero IPs</text>' +
+          '</g>' +
+
+          '<text class="s-sub" x="260" y="365" text-anchor="middle">Single-origin deploy eliminates CORS &middot; Rejects SVG &middot; Drops bots, /admin &amp; DNT</text>' +
+        '</svg>',
+      highlights: [
+        "<strong>Single-Process Full-Stack Serving:</strong> Express 5 serves both the compiled React 19 + Vite bundle and REST API from one Railway process—eliminating CORS overhead and simplifying deploys.",
+        "<strong>Hardened Custom CMS:</strong> <code>Zod</code> request validation, <code>Helmet</code> headers, <code>HttpOnly</code> + <code>SameSite=Strict</code> bcrypt/JWT sessions, login/submission rate limiting, and bilingual ES/EN field tracking.",
+        "<strong>Safe WebP Media Pipeline:</strong> Validates file binary signatures (rejecting unsafe SVGs), optimizes uploads to WebP (&le; 2000px), and prevents deleting any asset currently referenced in published articles.",
+        "<strong>Cookie-Free First-Party Analytics:</strong> Computes daily unique visitors via rotating daily hashes without storing raw IPs, automatically ignoring bots, admin traffic, DNT, and GPC signals."
+      ],
+      setupHtml:
+        '<p style="margin:0;font-size:14px;color:var(--ink-2)">Source code is hosted in a <strong>private repository</strong>. You can explore the live bilingual site at <a href="https://novautech.com/" target="_blank" rel="noopener" style="text-decoration:underline"><strong>novautech.com</strong></a>, and I am happy to walk through the backend architecture, CMS, and analytics code live in an interview.</p>'
+    },
+
+    novauEconomics: {
+      index: "05",
+      stageLabel: "05 // NOVAUECONOMICS — OFFLINE QUEUE-FIRST AI RECEIPT PIPELINE",
+      caption: "Native Kotlin/Compose Android finance app with multi-part CameraX capture, offline WorkManager queue, Vision-LLM schema extraction, and BigDecimal validation (Private Repo).",
+      sectionHref: "#project-05",
+      title: "NovauEconomics — Offline-First Multi-Currency Finance & AI Receipt Scanner",
+      subtitle: "NATIVE ANDROID + VISION AI // PRIVATE REPOSITORY // NOVAUTECH ECOSYSTEM",
+      githubUrl: null,
+      liveUrl: null,
+      jsonPath: null,
+      flowchartSvg:
+        '<svg class="stage-svg" viewBox="4 4 512 372" role="img" aria-label="NovauEconomics offline-first Android device and async Vision-LLM extraction pipeline">' +
+          '<defs>' +
+            '<filter id="sh5" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.055"/></filter>' +
+            '<marker id="m5-hi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#2A70E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m5-dk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#343B46" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+            '<marker id="m5-wi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#9AA3B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>' +
+          '</defs>' +
+
+          '<!-- Left Boundary: Offline-First Android Device -->' +
+          '<rect class="s-zone" x="14" y="14" width="232" height="352" rx="8"/>' +
+          '<text class="s-zone-lbl" x="26" y="31">ANDROID DEVICE &middot; OFFLINE-FIRST</text>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card" x="26" y="42" width="208" height="54" rx="6"/>' +
+            '<rect class="s-ico-bg" x="35" y="57" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M41,66 h2.5 l1.2,-1.8 h4.6 l1.2,1.8 h2.5 v8 h-12 z M47,72 a2,2 0 1 0 0,-4 a2,2 0 0 0 0,4"/>' +
+            '<text class="s-title" x="68" y="66">CameraX Multi-Shot</text>' +
+            '<text class="s-sub" x="68" y="81">+ Parte &le;5 &middot; stitch &middot; &lt;300KB</text>' +
+          '</g>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card" x="26" y="106" width="208" height="50" rx="6"/>' +
+            '<rect class="s-ico-bg" x="35" y="119" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico" d="M47,125 v12 M49.5,127.5 c0,-1.2 -1.1,-2 -2.5,-2 s-2.5,0.8 -2.5,2 c0,2.5 5,1.5 5,4 c0,1.2 -1.1,2 -2.5,2 s-2.5,-0.8 -2.5,-2"/>' +
+            '<text class="s-title" x="68" y="128">FX Rates Engine</text>' +
+            '<text class="s-sub" x="68" y="143">BCV + 6 P2P USDT median</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M26,69 H20 V213 H24" marker-end="url(#m5-hi)"/>' +
+          '<path class="s-wire-hi" d="M130,156 V182" marker-end="url(#m5-hi)"/>' +
+          '<circle class="s-dot-hi" cx="130" cy="156" r="2.2"/>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card-dark" x="26" y="184" width="208" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg-dark" x="35" y="201" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-dark" d="M42,210 c0,-1.5 2.2,-2.2 5,-2.2 s5,0.7 5,2.2 v6 c0,1.5 -2.2,2.2 -5,2.2 s-5,-0.7 -5,-2.2 z M42,213 c0,1.4 2.2,2 5,2 s5,-0.6 5,-2"/>' +
+            '<text class="s-title-inv" x="68" y="209">Room SQLite Queue</text>' +
+            '<text class="s-sub-inv" x="68" y="225">Frozen FX &middot; BigDecimal TEXT</text>' +
+          '</g>' +
+
+          '<!-- Atomic Commit Loop Back Into Room -->' +
+          '<path class="s-wire-dash" d="M130,294 V244" marker-end="url(#m5-dk)"/>' +
+          '<rect class="s-pill" x="92" y="260" width="76" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt" x="130" y="271.5" text-anchor="middle">Atomic save</text>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card" x="26" y="294" width="208" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="35" y="311" width="24" height="24" rx="5"/>' +
+            '<circle class="s-ico" cx="47" cy="323" r="5.5"/>' +
+            '<path class="s-ico" d="M44.5,323 l1.8,1.8 l3.5,-3.6"/>' +
+            '<text class="s-title" x="68" y="319">Compose Review UI</text>' +
+            '<text class="s-sub" x="68" y="335">Zoom &middot; IVA/IGTF &middot; 21/21 tests</text>' +
+          '</g>' +
+
+          '<!-- Right Boundary: Async Queue & Vision-LLM -->' +
+          '<rect class="s-zone-dash" x="276" y="14" width="230" height="352" rx="8"/>' +
+          '<text class="s-zone-lbl" x="288" y="31">ASYNC WORKER &amp; VISION AI</text>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card" x="288" y="54" width="206" height="58" rx="6"/>' +
+            '<rect class="s-ico-bg" x="297" y="71" width="24" height="24" rx="5"/>' +
+            '<circle class="s-ico" cx="309" cy="83" r="5.5"/>' +
+            '<path class="s-ico" d="M309,80 v3.5 l2.2,1.5"/>' +
+            '<text class="s-title" x="330" y="79">WorkManager</text>' +
+            '<text class="s-sub" x="330" y="95">@HiltWorker &middot; exp backoff</text>' +
+          '</g>' +
+
+          '<path class="s-wire-hi" d="M391,112 V156" marker-end="url(#m5-hi)"/>' +
+          '<circle class="s-dot-hi" cx="391" cy="112" r="2.5"/>' +
+          '<rect class="s-pill-hi" x="342" y="125" width="98" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt-hi" x="391" y="136.5" text-anchor="middle">HTTPS / Tailscale</text>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card-hi" x="288" y="158" width="206" height="60" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="297" y="176" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M309,182 l1.6,4.4 l4.4,1.6 l-4.4,1.6 l-1.6,4.4 l-1.6,-4.4 l-4.4,-1.6 l4.4,-1.6 z"/>' +
+            '<text class="s-title" x="330" y="184">AIExtractionPort</text>' +
+            '<text class="s-sub-hi" x="330" y="200">qwen3-vl &middot; JSON Schema</text>' +
+          '</g>' +
+
+          '<path class="s-wire-dark" d="M391,218 V262" marker-end="url(#m5-dk)"/>' +
+          '<circle class="s-dot-dark" cx="391" cy="218" r="2.5"/>' +
+          '<rect class="s-pill" x="360" y="231" width="62" height="17" rx="8.5"/>' +
+          '<text class="s-pill-txt" x="391" y="242.5" text-anchor="middle">temp = 0</text>' +
+
+          '<g filter="url(#sh5)">' +
+            '<rect class="s-card-hi" x="288" y="264" width="206" height="62" rx="6"/>' +
+            '<rect class="s-ico-bg-hi" x="297" y="283" width="24" height="24" rx="5"/>' +
+            '<path class="s-ico-hi" d="M304,289 h10 v12 h-10 z M306.5,292 h5 M306.5,295.5 h2 M310.5,295.5 h1 M306.5,298.5 h5"/>' +
+            '<text class="s-title" x="330" y="291">BigDecimal Validator</text>' +
+            '<text class="s-sub-hi" x="330" y="307">|items + tax &minus; tot| &le; 0.02</text>' +
+          '</g>' +
+
+          '<!-- Cross-Boundary Smooth Bridges -->' +
+          '<path class="s-wire-hi" d="M234,213 C264,213 258,83 286,83" marker-end="url(#m5-hi)"/>' +
+          '<circle class="s-dot-hi" cx="234" cy="213" r="2.5"/>' +
+
+          '<path class="s-wire-dark" d="M288,304 C262,304 262,323 236,323" marker-end="url(#m5-dk)"/>' +
+          '<circle class="s-dot-dark" cx="288" cy="304" r="2.5"/>' +
+        '</svg>',
+      highlights: [
+        "<strong>Offline Queue-First Resilience:</strong> Persists receipts immediately in Room SQLite with a frozen <code>ExchangeRateSnapshot</code> and processes extraction asynchronously via <code>WorkManager</code> (<code>@HiltWorker</code> with exponential backoff).",
+        "<strong>Multi-Part Thermal Receipt Preprocessing:</strong> Supports chaining up to 5 captures vertically (<code>+ Parte</code>), fixes all 8 EXIF orientations, scales to &le; 1280px, enhances faded thermal ink via <code>ColorMatrix</code>, and budgets JPEG under 300KB.",
+        "<strong>Decoupled Vision-LLM Contract:</strong> Uses a hexagonal <code>AIExtractionPort</code> with strict JSON Schema Structured Outputs (<code>temperature=0</code>) so local Ollama (<code>qwen3-vl:4b</code>) or cloud providers swap cleanly with zero UI coupling.",
+        "<strong>Deterministic BigDecimal Reconciliation:</strong> Zero <code>Double</code> arithmetic; normalizes literal Venezuelan dates/AM-PM to ISO 24h, synthesizes editable POS voucher items, and verifies <code>|items + IVA + IGTF - desc - total| &le; 0.02</code>."
+      ],
+      setupHtml:
+        '<p style="margin:0;font-size:14px;color:var(--ink-2)"><strong>NovauEconomics</strong> is a private repository inside the NovauTech ecosystem.</p>'
+    }
+  };
+
+  /* Render Active Project Flowchart into Right-Hand Square */
+  var activeIdx = 0;
+  var stageLabel = document.getElementById("stageLabel");
+  var stageCanvas = document.getElementById("stageCanvas");
+  var stageCaption = document.getElementById("stageCaption");
+  var stageActions = document.getElementById("stageActions");
+
+  function selectStage(key, direction) {
+    var idx = PROJECT_KEYS.indexOf(key);
+    if (idx === -1) return;
+    activeIdx = idx;
+    var p = PROJECTS[key];
+
+    if (stageLabel) stageLabel.textContent = p.stageLabel;
+    if (stageCanvas) {
+      stageCanvas.innerHTML = p.flowchartSvg;
+      stageCanvas.title = "Open architecture details";
+      if (direction) {
+        var svgEl = stageCanvas.querySelector(".stage-svg");
+        if (svgEl) svgEl.classList.add(direction > 0 ? "anim-enter-next" : "anim-enter-prev");
+      }
+    }
+    if (stageCaption) stageCaption.textContent = p.caption;
+
+    if (stageActions) {
+      var primaryBtn = "";
+      var showInspect = true;
+      if (p.liveUrl) {
+        var ext = p.liveExternal ? ' target="_blank" rel="noopener"' : '';
+        var lbl = p.liveBtnLabel || 'Open Live Spec &rarr;';
+        primaryBtn = '<a class="btn btn-solid btn-sm" href="' + p.liveUrl + '"' + ext + '>' + lbl + '</a>';
+      } else if (p.jsonPath) {
+        primaryBtn = '<button class="btn btn-solid btn-sm" type="button" id="stageInspectBtn">Inspect JSON &rarr;</button>';
+      } else {
+        primaryBtn = '<button class="btn btn-solid btn-sm" type="button" id="stageSummaryBtn">Architecture Summary &rarr;</button>';
+        showInspect = false;
+      }
+      stageActions.innerHTML =
+        primaryBtn +
+        (showInspect ? '<button class="btn btn-muted btn-sm" type="button" id="stageZoomBtn">Inspect &#8599;</button>' : '') +
+        '<a class="btn btn-muted btn-sm stage-details-link" href="' + p.sectionHref + '" data-expand-key="' + key + '">Details &darr;</a>';
+      var insp = document.getElementById("stageInspectBtn");
+      if (insp) insp.addEventListener("click", function () { openModal(key, "json"); });
+      var summ = document.getElementById("stageSummaryBtn");
+      if (summ) summ.addEventListener("click", function () { openModal(key, "arch"); });
+      var zoomBtn = document.getElementById("stageZoomBtn");
+      if (zoomBtn) zoomBtn.addEventListener("click", function () { openModal(key, "arch"); });
+      var detLink = stageActions.querySelector(".stage-details-link");
+      if (detLink) {
+        detLink.addEventListener("click", function () { setProjectExpanded(key, true); });
+      }
+    }
+  }
+
+  if (stageCanvas) {
+    stageCanvas.addEventListener("click", function () {
+      openModal(PROJECT_KEYS[activeIdx], "arch");
+    });
+  }
+
+  /* Collapsible / Expandable Project Accordions */
+  var projectRows = document.querySelectorAll(".project-row[data-project-key]");
+
+  function setRowExpanded(row, expand) {
+    if (!row) return;
+    var trigger = row.querySelector(".project-trigger");
+    var panel = row.querySelector(".project-panel");
+    var lbl = row.querySelector(".proj-state-lbl");
+    row.classList.toggle("is-open", expand);
+    if (trigger) trigger.setAttribute("aria-expanded", expand ? "true" : "false");
+    if (panel) {
+      panel.setAttribute("aria-hidden", expand ? "false" : "true");
+      panel.inert = !expand;
+    }
+    if (lbl) lbl.textContent = expand ? "Collapse" : "Expand";
+  }
+
+  function setProjectExpanded(key, expand) {
+    var row = document.querySelector('.project-row[data-project-key="' + key + '"]');
+    setRowExpanded(row, expand);
+  }
+
+  projectRows.forEach(function (row) {
+    var trigger = row.querySelector(".project-trigger");
+    if (!trigger) return;
+    trigger.addEventListener("click", function () {
+      var isOpen = row.classList.contains("is-open");
+      setRowExpanded(row, !isOpen);
+    });
+  });
+
+  var expandAllBtn = document.getElementById("expandAllBtn");
+  var collapseAllBtn = document.getElementById("collapseAllBtn");
+  if (expandAllBtn) {
+    expandAllBtn.addEventListener("click", function () {
+      projectRows.forEach(function (r) { setRowExpanded(r, true); });
+    });
+  }
+  if (collapseAllBtn) {
+    collapseAllBtn.addEventListener("click", function () {
+      projectRows.forEach(function (r) { setRowExpanded(r, false); });
+    });
+  }
+
+  document.querySelectorAll(".preview-stage-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectStage(btn.getAttribute("data-select"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  var prevBtn = document.getElementById("stagePrev");
+  var nextBtn = document.getElementById("stageNext");
+  function stepStage(delta) {
+    selectStage(PROJECT_KEYS[(activeIdx + PROJECT_KEYS.length + delta) % PROJECT_KEYS.length], delta);
+  }
+  if (prevBtn) prevBtn.addEventListener("click", function (e) { e.stopPropagation(); stepStage(-1); });
+  if (nextBtn) nextBtn.addEventListener("click", function (e) { e.stopPropagation(); stepStage(1); });
+
+  document.addEventListener("keydown", function (e) {
+    if (modal && !modal.hidden) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepModal(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stepModal(1); }
+      return;
+    }
+    if (e.key === "ArrowLeft") stepStage(-1);
+    else if (e.key === "ArrowRight") stepStage(1);
+  });
+
+  selectStage("freshdeskSlack");
+
+  /* Scroll Spy for Active Section Top Bar Indicator */
+  var navLinks = document.querySelectorAll(".nav-link");
+  var sectionIds = ["overview", "projects", "capabilities", "experience", "contact"];
+  function setActiveNav(id) {
+    navLinks.forEach(function (a) {
+      a.classList.toggle("is-active", a.getAttribute("href") === "#" + id);
+    });
+  }
+  function updateActiveNav() {
+    var docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    if (window.innerHeight + window.scrollY >= docHeight - 24) {
+      setActiveNav("contact");
+      return;
+    }
+    var scrollPos = window.scrollY + 120;
+    var current = "overview";
+    for (var i = 0; i < sectionIds.length; i++) {
+      var el = document.getElementById(sectionIds[i]);
+      if (el && el.offsetTop <= scrollPos) current = sectionIds[i];
+    }
+    setActiveNav(current);
+  }
+  navLinks.forEach(function (a) {
+    a.addEventListener("click", function () {
+      var href = a.getAttribute("href") || "";
+      if (href.charAt(0) === "#") setActiveNav(href.slice(1));
+    });
+  });
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  window.addEventListener("resize", updateActiveNav, { passive: true });
+  updateActiveNav();
+
+  /* Toast & Copy Email */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2000);
+  }
+
+  document.querySelectorAll(".copy-email-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(EMAIL).then(function () { showToast("Copied " + EMAIL); });
+      } else {
+        showToast(EMAIL);
+      }
+    });
+  });
+
+  /* Hydrate Loom Walkthroughs Automatically */
+  function toLoomEmbedUrl(url) {
+    if (!url) return "";
+    var trimmed = url.trim();
+    if (!/^https:\/\/(www\.)?loom\.com\//i.test(trimmed)) return "";
+    return trimmed.replace("/share/", "/embed/");
+  }
+
+  document.querySelectorAll(".loom-slot[data-loom-key]").forEach(function (slot) {
+    var key = slot.getAttribute("data-loom-key");
+    var embedUrl = toLoomEmbedUrl(LOOM_VIDEOS[key]);
+    if (!embedUrl) return;
+    slot.classList.add("is-live");
+    slot.innerHTML =
+      '<div class="loom-embed-wrap">' +
+        '<iframe src="' + embedUrl + '" allowfullscreen loading="lazy" title="90-second project walkthrough"></iframe>' +
+      '</div>';
+  });
+
+  var yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = String(Math.max(2026, new Date().getFullYear()));
+
+  /* Modal Blueprint & JSON Inspector */
+  var modal = document.getElementById("projectModal");
+  var modalTitle = document.getElementById("modalTitle");
+  var modalSubtitle = document.getElementById("modalSubtitle");
+  var modalTabs = document.getElementById("modalTabs");
+  var modalBody = document.getElementById("modalBody");
+  var modalFooter = document.getElementById("modalFooter");
+  var modalClose = document.getElementById("modalClose");
+  var jsonCache = {};
+  var lastFocusedEl = null;
+  var modalKey = PROJECT_KEYS[0];
+  var modalTab = "arch";
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlightJson(jsonText) {
+    var safe = escapeHtml(jsonText);
+    return safe.replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      function (match) {
+        var cls = "tok-num";
+        if (/^"/.test(match)) cls = /:$/.test(match) ? "tok-key" : "tok-str";
+        else if (/true|false|null/.test(match)) cls = "tok-bool";
+        return '<span class="' + cls + '">' + match + "</span>";
+      }
+    );
+  }
+
+  function stepModal(delta) {
+    var idx = PROJECT_KEYS.indexOf(modalKey);
+    if (idx === -1) idx = activeIdx;
+    var nextKey = PROJECT_KEYS[(idx + PROJECT_KEYS.length + delta) % PROJECT_KEYS.length];
+    selectStage(nextKey, delta);
+    populateModal(nextKey, modalTab, delta);
+  }
+
+  function renderTab(proj, tabId, direction) {
+    modalTab = tabId;
+    modalTabs.querySelectorAll(".tab-btn").forEach(function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-tab") === tabId ? "true" : "false");
+    });
+
+    if (tabId === "arch") {
+      var animCls = direction ? (direction > 0 ? " anim-enter-next" : " anim-enter-prev") : "";
+      var notesCls = direction ? " anim-fade-up" : "";
+      modalBody.innerHTML =
+        '<div class="modal-stage">' +
+          '<button class="stage-nav-btn nav-prev" id="modalPrev" type="button" aria-label="Previous project diagram">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' +
+          '</button>' +
+          '<div class="modal-stage-inner' + animCls + '">' +
+            proj.flowchartSvg +
+          '</div>' +
+          '<button class="stage-nav-btn nav-next" id="modalNext" type="button" aria-label="Next project diagram">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<ul class="modal-notes' + notesCls + '">' +
+          proj.highlights.map(function (h) { return "<li>" + h + "</li>"; }).join("") +
+        '</ul>';
+      var mPrev = document.getElementById("modalPrev");
+      var mNext = document.getElementById("modalNext");
+      if (mPrev) mPrev.addEventListener("click", function () { stepModal(-1); });
+      if (mNext) mNext.addEventListener("click", function () { stepModal(1); });
+      return;
+    }
+
+    if (tabId === "setup") {
+      modalBody.innerHTML =
+        '<div style="border:1px solid var(--line);padding:18px 20px;background:var(--surface)">' +
+          '<div class="mono" style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px">Implementation &amp; Import Guide</div>' +
+          proj.setupHtml +
+        '</div>';
+      return;
+    }
+
+    if (tabId === "json" && proj.jsonPath) {
+      modalBody.innerHTML = '<p class="mono" style="color:var(--ink-3);font-size:12px">Loading sanitized Make.com blueprint...</p>';
+      var renderJson = function (rawText, isFallback) {
+        var lines = rawText.split(/\r?\n/).length;
+        var metaText = isFallback
+          ? "Preview snippet (local file:// mode) // Use Download for full blueprint"
+          : proj.jsonFilename + " // " + lines + " lines // Sanitized Make.com JSON";
+        modalBody.innerHTML =
+          '<div class="code-bar">' +
+            '<span class="code-meta">' + escapeHtml(metaText) + '</span>' +
+            '<div style="display:flex;gap:8px">' +
+              '<button class="btn btn-sm" type="button" id="copyJsonBtn">Copy JSON</button>' +
+              '<a class="btn btn-solid btn-sm" href="' + proj.jsonPath + '" download>Download .json</a>' +
+            '</div>' +
+          '</div>' +
+          '<pre class="code-block"><code>' + highlightJson(rawText) + '</code></pre>';
+        var copyBtn = document.getElementById("copyJsonBtn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(rawText).then(function () { showToast("Blueprint JSON copied"); });
+            }
+          });
+        }
+      };
+
+      if (jsonCache[proj.jsonPath]) {
+        renderJson(jsonCache[proj.jsonPath], false);
+        return;
+      }
+
+      fetch(proj.jsonPath)
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+        .then(function (txt) { jsonCache[proj.jsonPath] = txt; renderJson(txt, false); })
+        .catch(function () { renderJson(proj.fallbackSnippet || "{}", true); });
+    }
+  }
+
+  function populateModal(key, initialTab, direction) {
+    var proj = PROJECTS[key];
+    if (!proj || !modal) return;
+    modalKey = key;
+    modalTitle.textContent = proj.title;
+    modalSubtitle.textContent = proj.subtitle;
+
+    var tabs = [
+      { id: "arch", label: "Flowchart & Highlights" },
+      { id: "setup", label: "Setup & Import" }
+    ];
+    if (proj.jsonPath) tabs.push({ id: "json", label: "Blueprint JSON" });
+
+    modalTabs.innerHTML = tabs.map(function (t, i) {
+      return '<button class="tab-btn" type="button" role="tab" data-tab="' + t.id + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + t.label + "</button>";
+    }).join("");
+
+    modalTabs.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { renderTab(proj, btn.getAttribute("data-tab"), 0); });
+    });
+
+    var primaryAction = "";
+    if (proj.liveUrl) {
+      var extAttr = proj.liveExternal ? ' target="_blank" rel="noopener"' : '';
+      var lblTxt = proj.liveBtnLabel || 'Open Full Spec &rarr;';
+      primaryAction = '<a class="btn btn-solid btn-sm" href="' + proj.liveUrl + '"' + extAttr + '>' + lblTxt + '</a>';
+    } else if (proj.jsonPath) {
+      primaryAction = '<a class="btn btn-solid btn-sm" href="' + proj.jsonPath + '" download>Download .json</a>';
+    }
+
+    var githubAction = proj.githubUrl
+      ? '<a class="btn btn-muted btn-sm" href="' + proj.githubUrl + '" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>GitHub &nearr;</a>'
+      : '<span class="code-meta" style="padding:8px 10px;border:1px solid var(--line)">Private Repository</span>';
+
+    modalFooter.innerHTML =
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        githubAction +
+        primaryAction +
+      '</div>';
+
+    var startTab = (initialTab && (initialTab !== "json" || proj.jsonPath)) ? initialTab : "arch";
+    renderTab(proj, startTab, direction || 0);
+  }
+
+  function openModal(key, initialTab) {
+    if (!PROJECTS[key] || !modal) return;
+    lastFocusedEl = document.activeElement;
+    populateModal(key, initialTab, 0);
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    modalClose.focus();
+  }
+
+  function closeModal() {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
+  }
+
+  document.querySelectorAll(".open-modal-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { openModal(btn.getAttribute("data-project"), "arch"); });
+  });
+
+  if (modalClose) modalClose.addEventListener("click", closeModal);
+  if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal && !modal.hidden) closeModal(); });
+})();
+</script>
+</body>
+</html>

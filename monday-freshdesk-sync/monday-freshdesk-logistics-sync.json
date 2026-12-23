@@ -1,0 +1,762 @@
+{
+  "name": "Monday.com - Freshdesk | Real-Time Logistics Ticket Sync (Sanitized)",
+  "flow": [
+    {
+      "id": 5,
+      "module": "monday:watchEventsInstant",
+      "version": 1,
+      "parameters": {
+        "__IMTHOOK__": 100001
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 900,
+          "name": "Watch Monday Board Events"
+        },
+        "restore": {
+          "parameters": {
+            "__IMTHOOK__": {
+              "data": {
+                "editable": "false"
+              },
+              "label": "Monday.com Logistics Board Webhook"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "monday:ExecuteGraphQLQuery",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": 100002
+      },
+      "mapper": {
+        "method": "POST",
+        "queryBody": "query { items(ids: [{{5.event.pulseId}}]) { name column_values { column { title } id type text value } } }",
+        "variables": [],
+        "apiVersion": "",
+        "operationName": "",
+        "variablesDataSource": "array"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 900,
+          "name": "Fetch Item Details (GraphQL)"
+        },
+        "restore": {
+          "expect": {
+            "method": {
+              "label": "POST (queries and mutations)"
+            },
+            "variables": {
+              "mode": "chose"
+            },
+            "apiVersion": {
+              "label": "Empty"
+            },
+            "variablesDataSource": {
+              "label": "Form"
+            }
+          },
+          "parameters": {
+            "__IMTCONN__": {
+              "data": {
+                "scoped": "true",
+                "connection": "monday"
+              },
+              "label": "Monday.com API Connection"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 24,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 900,
+          "name": "Route by Monday Event Type"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 25,
+              "module": "http:MakeRequest",
+              "version": 4,
+              "parameters": {
+                "tlsType": null,
+                "proxyKeychain": null,
+                "basicAuthKeychain": 100004,
+                "authenticationType": "basicAuth"
+              },
+              "filter": {
+                "name": "Group Changed (move_pulse_into_group)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.event.type}}",
+                      "b": "move_pulse_into_group",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://your-subdomain.freshdesk.com/api/v2/admin/groups",
+                "method": "get",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "stopOnHttpError": true,
+                "requestCompressedContent": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 0,
+                  "name": "Fetch Freshdesk Groups (Dynamic Lookup)"
+                },
+                "restore": {
+                  "expect": {
+                    "method": {
+                      "mode": "chose",
+                      "label": "GET"
+                    }
+                  },
+                  "parameters": {
+                    "basicAuthKeychain": {
+                      "label": "Freshdesk API Basic Auth"
+                    },
+                    "authenticationType": {
+                      "label": "Basic auth"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 26,
+              "module": "freshdesk:updateATicket",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 100003
+              },
+              "filter": {
+                "name": "Matching Group Found",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{first(map(25.data; \"id\"; \"name\"; 5.event.destGroup.title))}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "ticket": "{{2.body.data.items[].name}}",
+                "group_id": "{{first(map(25.data; \"id\"; \"name\"; 5.event.destGroup.title))}}",
+                "custom_fields": {},
+                "requesterInfo": {}
+              },
+              "onerror": [
+                {
+                  "id": 45,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 1200,
+                      "y": 150,
+                      "name": "Ignore Invalid Ticket ID"
+                    }
+                  }
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0,
+                  "name": "Reassign Ticket Group Dynamically"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "freshdesk"
+                      },
+                      "label": "Freshdesk API Connection"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": 39,
+              "module": "freshdesk:createANote",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 100003
+              },
+              "mapper": {
+                "body": "Sincronización interna: ticket reasignado al grupo {{5.event.destGroup.title}} desde monday.com.",
+                "ticket": "{{26.id}}",
+                "private": true,
+                "incoming": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 0,
+                  "name": "Log Internal Private Audit Note"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "freshdesk"
+                      },
+                      "label": "Freshdesk API Connection"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 27,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "filter": {
+                "name": "Column Value Updated",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.event.type}}",
+                      "b": "update_column_value",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 750,
+                  "name": "Route by Updated Column"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 28,
+                      "module": "freshdesk:createAReply",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": 100003
+                      },
+                      "filter": {
+                        "name": "Status Updated (Not Delivered)",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{5.event.columnTitle}}",
+                              "b": "Estado",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{5.event.value.label.text}}",
+                              "b": "Entregado",
+                              "o": "text:notequal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "body": "<p>Saludos <strong>{{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_customer_name\"); 1)}}</strong>,</p>\n<p>El estado de su encomienda con <b>ID {{2.body.data.items[].name}}</b> ha pasado de <b>{{5.event.previousValue.label.text}}</b> a <b>{{5.event.value.label.text}}</b>.</p>\n<p><b>Gracias por confiar en nosotros.</b></p>",
+                        "ticket": "{{2.body.data.items[].name}}",
+                        "attachment": {},
+                        "attachmentType": "single"
+                      },
+                      "onerror": [
+                        {
+                          "id": 46,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": 300
+                            }
+                          }
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 300,
+                          "name": "Notify Customer: Status Changed"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "freshdesk"
+                              },
+                              "label": "Freshdesk API Connection"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 29,
+                      "module": "freshdesk:createAReply",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": 100003
+                      },
+                      "filter": {
+                        "name": "Shipping Type Updated",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{5.event.columnTitle}}",
+                              "b": "Tipo de envío",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "body": "<p>Saludos <strong>{{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_customer_name\"); 1)}}</strong>,</p>\n<p>El tipo de envío de su encomienda ha pasado de <b>{{5.event.previousValue.label.text}}</b> a <b>{{5.event.value.label.text}}</b>.</p>\n<p>Gracias por confiar en nosotros.</p>",
+                        "ticket": "{{5.event.pulseName}}",
+                        "attachment": {},
+                        "attachmentType": "single"
+                      },
+                      "onerror": [
+                        {
+                          "id": 47,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": 600
+                            }
+                          }
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 600,
+                          "name": "Notify Customer: Shipping Type Changed"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "freshdesk"
+                              },
+                              "label": "Freshdesk API Connection"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 30,
+                      "module": "freshdesk:createAReply",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": 100003
+                      },
+                      "filter": {
+                        "name": "Destination Updated",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{5.event.columnTitle}}",
+                              "b": "Destino",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "body": "<p>Saludos <strong>{{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_customer_name\"); 1)}}</strong>,</p>\n<p>El destino de su encomienda ha sido actualizado debido a inconvenientes operativos; ahora es: <b>{{5.event.value.label.text}}</b>.</p>\n<p>Un agente se pondrá en contacto con usted. Gracias por confiar en nosotros.</p>",
+                        "ticket": "{{5.event.pulseName}}",
+                        "attachment": {},
+                        "attachmentType": "single"
+                      },
+                      "onerror": [
+                        {
+                          "id": 48,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 1500,
+                              "y": 900
+                            }
+                          }
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 900,
+                          "name": "Notify Customer: Destination Updated"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "freshdesk"
+                              },
+                              "label": "Freshdesk API Connection"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 43,
+                      "module": "freshdesk:updateATicket",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": 100003
+                      },
+                      "filter": {
+                        "name": "Delivered in Destination Group (Prevents Duplicate Resolution)",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{5.event.groupName}}",
+                              "b": "Destino",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{5.event.columnTitle}}",
+                              "b": "Estado",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{5.event.value.label.text}}",
+                              "b": "Entregado",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "mapper": {
+                        "status": 4,
+                        "ticket": "{{5.event.pulseName}}",
+                        "custom_fields": {},
+                        "requesterInfo": {}
+                      },
+                      "onerror": [
+                        {
+                          "id": 49,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 1200,
+                              "y": 1350
+                            }
+                          }
+                        }
+                      ],
+                      "metadata": {
+                        "designer": {
+                          "x": 1200,
+                          "y": 1200,
+                          "name": "Resolve Freshdesk Ticket"
+                        },
+                        "restore": {
+                          "expect": {
+                            "status": {
+                              "mode": "chose",
+                              "label": "Resolved"
+                            }
+                          },
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "freshdesk"
+                              },
+                              "label": "Freshdesk API Connection"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": 44,
+                      "module": "freshdesk:createAReply",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": 100003
+                      },
+                      "mapper": {
+                        "body": "<p>Saludos cordiales,</p>\n<p>Confirmamos que su encomienda con número de seguimiento <b>{{5.event.pulseName}}</b> ha sido entregada en su destino.</p>\n<p>Dado que la entrega se ha completado exitosamente, procederemos a marcar como resuelto el ticket asociado a su envío.</p>\n<p>Si tiene alguna pregunta adicional, no dude en contactarnos. Gracias por su confianza.</p>\n<p>Saludos cordiales,<br><b>SwiftFreight Logistics</b></p>",
+                        "ticket": "{{5.event.pulseName}}",
+                        "attachment": {},
+                        "attachmentType": "single"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 1500,
+                          "y": 1200,
+                          "name": "Send Delivery Confirmation"
+                        },
+                        "restore": {
+                          "parameters": {
+                            "__IMTCONN__": {
+                              "data": {
+                                "scoped": "true",
+                                "connection": "freshdesk"
+                              },
+                              "label": "Freshdesk API Connection"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 40,
+              "module": "freshdesk:createAReply",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 100003
+              },
+              "filter": {
+                "name": "New Shipment Created (Logistics Boards)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.event.type}}",
+                      "b": "create_pulse",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{5.event.boardId}}",
+                      "b": "9990000001",
+                      "o": "text:notequal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "body": "<p>Saludos <strong>{{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_customer_name\"); 1)}}</strong>,</p>\n<p>Tu envío ha sido procesado con éxito. A continuación te presentamos los detalles completos de la orden:</p>\n<hr>\n<h3>Resumen del Envío</h3>\n<ul>\n  <li><strong>Receptor:</strong> {{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_recipient\"); 1)}}</li>\n  <li><strong>Origen:</strong> {{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_origin\"); 1)}}</li>\n  <li><strong>Destino:</strong> {{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_destination\"); 1)}}</li>\n  <li><strong>Vehículo asignado:</strong> {{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_vehicle\"); 1)}}</li>\n</ul>\n<h3>Datos de la Carga</h3>\n<ul>\n  <li><strong>Peso:</strong> {{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_weight_kg\"); 1)}} KG</li>\n  <li><strong>Distancia:</strong> {{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_distance\"); 1)}}</li>\n  <li><strong>Costo Total:</strong> <strong>{{get(map(2.body.data.items[].column_values; \"text\"; \"id\"; \"col_total_cost\"); 1)}}</strong></li>\n</ul>\n<p>Gracias por confiar en nosotros.</p>",
+                "ticket": "{{5.event.pulseName}}",
+                "attachment": {},
+                "attachmentType": "single"
+              },
+              "onerror": [
+                {
+                  "id": 50,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 1200,
+                      "y": 1500
+                    }
+                  }
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 1500,
+                  "name": "Send Shipment Order Summary"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "freshdesk"
+                      },
+                      "label": "Freshdesk API Connection"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 41,
+              "module": "freshdesk:createAReply",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": 100003
+              },
+              "filter": {
+                "name": "New Incident Created (Incidents Board)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.event.type}}",
+                      "b": "create_pulse",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{5.event.boardId}}",
+                      "b": "9990000001",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "body": "<p>Hola,</p>\n<p>Hemos recibido su reporte de incidente. Nuestro equipo ya está revisando la situación y un especialista de soporte se comunicará con usted lo antes posible para darle seguimiento.</p>\n<p>Gracias por su paciencia.</p>",
+                "ticket": "{{5.event.pulseName}}",
+                "attachment": {},
+                "attachmentType": "single"
+              },
+              "onerror": [
+                {
+                  "id": 51,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 1200,
+                      "y": 1800
+                    }
+                  }
+                }
+              ],
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 1800,
+                  "name": "Send Incident Acknowledgment"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": {
+                      "data": {
+                        "scoped": "true",
+                        "connection": "freshdesk"
+                      },
+                      "label": "Freshdesk API Connection"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us2.make.com",
+    "notes": [
+      {
+        "moduleIds": [2],
+        "content": "<p>Queries both <code>text</code> and <code>value</code> via monday.com GraphQL so plain text fields avoid escaped JSON quotes.</p>",
+        "isFilterNote": false,
+        "metadata": {
+          "color": "#0073EA"
+        }
+      },
+      {
+        "moduleIds": [26, 39],
+        "content": "<p>Dynamically maps Freshdesk group_id from Module 25 (no hardcoded IDs) and logs a private internal audit note.</p>",
+        "isFilterNote": false,
+        "metadata": {
+          "color": "#00C875"
+        }
+      },
+      {
+        "moduleIds": [43],
+        "content": "<p>Requires groupName='Destino' AND columnTitle='Estado' AND value='Entregado' to prevent duplicate delivery emails on unrelated column edits.</p>",
+        "isFilterNote": true,
+        "metadata": {
+          "color": "#9138FE"
+        }
+      }
+    ]
+  }
+}

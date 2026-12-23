@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PayFlow · Omnichannel L1-to-L2 Escalation via Slack (Architecture Case Study)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Sanitized B2B Solutions Architecture Case Study — Single reading column (max 1200px) with comparison table, two-way selector, and interactive SVG swimlanes */
+:root{
+  color-scheme:light;
+  box-sizing:border-box;
+  --bg:#F8F9FA;
+  --surface:#FFFFFF;
+  --surface-2:#F1F3F5;
+  --fg:#12112C;
+  --fg-muted:#495057;
+  --line:#CED4DA;
+  --divider:#E9ECEF;
+  --accent:#EA018B;
+  --accent-text:#B00467;
+  --accent-tint:#FFEBF7;
+  --on-accent:#FFFFFF;
+  --accent-2:#504BE0;
+  --accent-2-tint:#EFF2FE;
+  --on-accent-2:#FFFFFF;
+  --slack-bg:#FFF6FB;
+  --code-bg:#12112C;
+  --code-fg:#E9ECEF;
+  --font-sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono:ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12112C; --surface:#18173B; --surface-2:#211F4C; --fg:#F1F3F5; --fg-muted:#ADB5BD;
+    --line:#45437E; --divider:#2B2A5C; --accent:#EA018B; --accent-text:#FFC9F3; --accent-tint:#3D0024;
+    --on-accent:#FFFFFF; --accent-2:#8592F4; --accent-2-tint:#25235A; --on-accent-2:#12112C;
+    --slack-bg:#1E1436; --code-bg:#0C0B22; --code-fg:#E9ECEF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12112C; --surface:#18173B; --surface-2:#211F4C; --fg:#F1F3F5; --fg-muted:#ADB5BD;
+  --line:#45437E; --divider:#2B2A5C; --accent:#EA018B; --accent-text:#FFC9F3; --accent-tint:#3D0024;
+  --on-accent:#FFFFFF; --accent-2:#8592F4; --accent-2-tint:#25235A; --on-accent-2:#12112C;
+  --slack-bg:#1E1436; --code-bg:#0C0B22; --code-fg:#E9ECEF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]:not([hidden="until-found" i]){display:none!important}
+html{scroll-padding-top:20px}
+body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--font-sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px}
+a{color:var(--accent-text);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* Top utility bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--divider)}
+.topbar-tag{font-size:12px;font-weight:600;color:var(--fg-muted)}
+.theme-btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 12.5px var(--font-sans);padding:6px 12px;border-radius:999px;cursor:pointer}
+.theme-btn:hover{border-color:var(--accent)}
+
+/* Header */
+.hero{max-width:900px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);margin:0 0 12px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:0;text-wrap:balance}
+.title-rule{width:72px;height:10px;border-radius:999px;background:var(--accent);margin:18px 0 20px}
+.lede{font-size:17px;line-height:1.55;max-width:68ch;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px 28px;margin:28px 0 0;padding:0}
+.facts div{min-width:0}
+.facts dt{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:4px}
+.facts dd{margin:0;font-size:14.5px;font-weight:500}
+
+/* Sections */
+section{margin-top:56px}
+h2{font-size:clamp(24px,3.2vw,30px);line-height:1.15;letter-spacing:-.015em;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:600;margin:0 0 8px;text-wrap:balance}
+.section-lede{color:var(--fg-muted);max-width:74ch;margin:0 0 20px}
+figure{margin:0}
+.diagram{background:var(--surface);border-radius:16px;padding:16px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.swim{display:block;width:100%;min-width:980px;height:auto}
+figcaption{font-size:13.5px;color:var(--fg-muted);margin-top:12px;max-width:84ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px;font-size:13px;color:var(--fg-muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+
+/* Diagram marks */
+.lane-head{fill:var(--surface-2)}
+.lane-div,.band-div{stroke:var(--divider);stroke-width:1}
+.frame{fill:none;stroke:var(--line);stroke-width:1}
+.slack-lane{fill:var(--slack-bg)}
+.t-lane{fill:var(--fg);font:600 13px var(--font-sans)}
+.t-lane-sub{fill:var(--fg-muted);font:400 11px var(--font-sans)}
+.t-band{fill:var(--fg-muted);font:600 10.5px var(--font-sans);letter-spacing:.08em}
+.node rect,.node polygon{fill:var(--surface);stroke:var(--line);stroke-width:1.25}
+.node.rule rect{stroke:var(--accent-2)}
+.node.slack rect{stroke:var(--accent)}
+.node.term rect{fill:var(--surface-2)}
+.badge{fill:var(--fg)}
+.t-num{fill:var(--surface);font:700 11px var(--font-sans)}
+.node.rule .badge{fill:var(--accent-2)}
+.node.rule .t-num{fill:var(--on-accent-2)}
+.node.slack .badge{fill:var(--accent)}
+.node.slack .t-num{fill:var(--on-accent)}
+.t-title{fill:var(--fg);font:600 12.5px var(--font-sans)}
+.t-sub{fill:var(--fg-muted);font:400 11px var(--font-sans)}
+.edge{fill:none;stroke:var(--fg-muted);stroke-width:1.5}
+.edge.slack{stroke:var(--accent)}
+.edge.rule{stroke:var(--accent-2)}
+.edge.opt{stroke-dasharray:5 4}
+.ah{fill:var(--fg-muted)}
+.ah-slack{fill:var(--accent)}
+.ah-rule{fill:var(--accent-2)}
+.t-edge{fill:var(--fg-muted);font:500 11px var(--font-sans)}
+.t-edge.slack{fill:var(--accent-text)}
+.t-edge.rule{fill:var(--accent-2)}
+.swim a{cursor:pointer}
+.swim a:hover .node rect,.swim a:hover .node polygon{fill:var(--surface-2)}
+
+/* Detection notes */
+.example{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;max-width:980px}
+.ex{background:var(--surface-2);border-radius:16px;padding:16px 18px;min-width:0}
+.ex h4{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted);margin:0 0 8px}
+.ex p{margin:0;font-size:14px}
+.ex .msg{background:var(--surface);border-radius:8px;padding:10px 12px}
+.explain{margin:18px 0 0;padding-left:22px;max-width:84ch;font-size:14.5px}
+.explain li{margin-bottom:6px}
+.callout{background:var(--surface-2);border-radius:16px;padding:16px 20px;margin-top:18px;max-width:980px;font-size:14px}
+.callout strong{font-weight:600}
+
+/* Configuration cards */
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+.step{background:var(--surface-2);border-radius:16px;padding:18px 20px;min-width:0;scroll-margin-top:24px}
+.step:target{outline:2px solid var(--accent);outline-offset:3px;background:var(--surface)}
+.step-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{flex:none;width:26px;height:26px;border-radius:999px;display:inline-grid;place-items:center;background:var(--fg);color:var(--surface);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.num.rule{background:var(--accent-2);color:var(--on-accent-2)}
+.num.slack{background:var(--accent);color:var(--on-accent)}
+.step h4{margin:0;font-size:15.5px;font-weight:600;line-height:1.3;flex:1 1 150px;min-width:0}
+.chip{font-size:11px;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--fg-muted);white-space:nowrap}
+.step:target .chip{background:var(--surface-2)}
+.chip.rule{background:var(--accent-2-tint);color:var(--accent-2)}
+.chip.slack{background:var(--accent-tint);color:var(--accent-text)}
+.step p{margin:10px 0 0;font-size:14px}
+.step .note{font-size:13px;color:var(--fg-muted)}
+.step ol,.step ul{margin:10px 0 0;padding-left:20px;font-size:14px}
+.step li{margin-bottom:4px}
+pre{margin:12px 0 0;background:var(--code-bg);color:var(--code-fg);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12px/1.6 var(--font-mono);white-space:pre}
+code{font-family:var(--font-mono);font-size:.92em}
+p code,li code{background:var(--surface);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.step:target p code,.step:target li code{background:var(--surface-2)}
+
+/* Walkthrough */
+.walk{list-style:none;margin:0;padding:0;columns:2;column-gap:32px;max-width:1100px}
+.walk li{break-inside:avoid;display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:8px 10px;border-radius:12px;scroll-margin-top:24px}
+.walk li:target{background:var(--surface);outline:2px solid var(--accent)}
+.walk p{margin:2px 0 0;font-size:14px;min-width:0}
+.walk .who{font-weight:600}
+@media (max-width:760px){.walk{columns:1}}
+
+/* Checks */
+.checks{display:grid;gap:10px;max-width:980px}
+.check{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;background:var(--surface-2);border-radius:16px;padding:14px 18px}
+.tag{justify-self:start;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.tag.decision{background:var(--accent-2-tint);color:var(--accent-2)}
+.tag.validate{background:var(--surface);color:var(--fg)}
+.tag.risk{background:var(--accent);color:var(--on-accent)}
+.check p{margin:0;font-size:14px;min-width:0}
+@media (max-width:520px){.check{grid-template-columns:1fr;gap:8px}}
+
+/* Options: comparison table, selector and views */
+.cmp-card{background:var(--surface);border-radius:16px;padding:4px 20px;max-width:1100px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:12px 20px 12px 0}
+.cmp th:last-child,.cmp td:last-child{padding-right:0}
+.cmp thead th{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted)}
+.cmp tbody tr{border-top:1px solid var(--divider)}
+.cmp tbody th{font-weight:600;width:18%}
+.cmp tbody td{width:41%}
+@media (max-width:720px){
+  .cmp,.cmp tbody,.cmp tbody tr,.cmp tbody th,.cmp tbody td{display:block;width:auto}
+  .cmp thead{display:none}
+  .cmp tbody tr{padding:12px 0}
+  .cmp tbody tr:first-child{border-top:0}
+  .cmp tbody th{padding:0 0 4px}
+  .cmp tbody td{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:4px 0}
+  .cmp tbody td::before{content:attr(data-opt);font-weight:700;color:var(--fg-muted)}
+}
+.switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:720px;margin-top:28px;padding:4px;background:var(--surface-2);border-radius:16px;scroll-margin-top:16px}
+.switch-opt{display:grid;gap:1px;padding:10px 14px;border-radius:12px;text-decoration:none;color:var(--fg);text-align:center;min-width:0}
+.switch-k{font-size:14.5px;font-weight:600}
+.switch-d{font-size:12.5px;color:var(--fg-muted)}
+.switch-opt:hover{background:var(--surface)}
+.switch-opt[aria-current="true"]{background:var(--fg);color:var(--bg)}
+.switch-opt[aria-current="true"] .switch-d{color:inherit;opacity:.82}
+.view{margin-top:36px}
+.view-head{max-width:900px}
+.view-head .eyebrow{color:var(--accent-text)}
+.view-head .lede{font-size:16px}
+.other{margin:32px 0 0;font-size:14.5px}
+.nb{white-space:nowrap}
+
+/* Footer */
+.meta{margin-top:56px;font-size:13.5px;color:var(--fg-muted);max-width:90ch}
+.sources{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 28px;font-size:13.5px}
+.sources li{min-width:0}
+@media (prefers-reduced-motion: no-preference){
+  .swim a .node rect,.swim a .node polygon{transition:fill 120ms cubic-bezier(.2,.8,.2,1)}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a href="../" style="font-size:12.5px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px">&larr; Portfolio</a>
+      <span class="topbar-tag">Sanitized B2B Solutions Architecture Case Study · Author: Jose Simón García</span>
+    </div>
+    <button id="themeToggle" class="theme-btn" type="button">Toggle Theme</button>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow">PayFlow (Fintech Case Study) · Freshdesk Omni Pro · Selected Path: Option B (Free Slack Plan)</p>
+    <h1>Omnichannel L1-to-L2 Payment Escalation via Slack</h1>
+    <div class="title-rule" aria-hidden="true"></div>
+    <p class="lede">Both options deliver the same end-to-end operational flow: Tier-1 escalates a live WhatsApp checkout failure, Tier-2 engineers respond directly from Slack, their reply lands inside Freshdesk as a private note, and Tier-1 instructs the merchant to retry the payment. Only the integration layer changes depending on Slack licensing. Because PayFlow operates on Slack’s Free plan, Option B was selected for rollout with zero middleware infrastructure.</p>
+  </header>
+
+  <section id="options" aria-labelledby="options-t">
+    <h2 id="options-t">Two Architectural Options by Slack Plan</h2>
+    <p class="section-lede">Both architectures connect Freshdesk and Slack directly without an intermediate server. The trade-off sits on the Slack side: a custom Slack Workflow + Deno SDK steps versus the official Freshworks app.</p>
+    <div class="cmp-card">
+      <table class="cmp">
+        <thead>
+          <tr><th scope="col">Criterion</th><th scope="col">Option A · Direct API &amp; Custom Steps</th><th scope="col">Option B · Official App (Zero Code)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Slack Plan</th><td data-opt="A">Paid Slack plan required (webhook-triggered workflows and custom Deno steps require a paid tier).</td><td data-opt="B">Works on Slack Free plan (uses 1 of the 10 allowed workspace app installations).</td></tr>
+          <tr><th scope="row">Build Scope</th><td data-opt="A">1 Slack workflow and 2 custom TypeScript/Deno steps deployed by the client’s engineering team.</td><td data-opt="B">Zero code. Install Freshdesk for Slack and map a bridge agent group to a private Slack channel.</td></tr>
+          <tr><th scope="row">Freshdesk Setup</th><td data-opt="A">2 ticket-update automation rules and 1 agent API key.</td><td data-opt="B">1 bridge group, 2 ticket-update rules, and 1 admin API key.</td></tr>
+          <tr><th scope="row">Alert Delivery</th><td data-opt="A">Instant outbound webhook when status switches to Escalated; includes full L1 diagnostic note via API.</td><td data-opt="B">App posts ticket card upon assignment to bridge group; L1 note syncs to thread (250-char limit).</td></tr>
+          <tr><th scope="row">How L2 Responds</th><td data-opt="A">Clicks interactive button and submits modal form; custom step writes private note via REST API.</td><td data-opt="B">Replies directly in the Slack thread; app syncs replies back to Freshdesk as private notes.</td></tr>
+          <tr><th scope="row">Return Trigger</th><td data-opt="A">Deterministic <code>L2-SLACK</code> prefix injected programmatically by the Slack custom step.</td><td data-opt="B">Explicit <code>L2-OK</code> keyword appended by the L2 engineer upon resolution.</td></tr>
+          <tr><th scope="row">Follow-Up Questions</th><td data-opt="A">L2 asks via form reply; L1 adds context and re-escalates.</td><td data-opt="B">L2 asks inside the thread without <code>L2-OK</code>; L1 answers via private note synced back to the same thread.</td></tr>
+          <tr><th scope="row">Key Validation</th><td data-opt="A">Confirm API-created private notes trigger Rule 2 reliably with Threaded Conversations enabled.</td><td data-opt="B">Confirm end-to-end alert latency (&lt; 1 min) and verify replies from Slack users without Freshdesk seats.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="callout"><strong>Architecture Decision:</strong> Because PayFlow operates on Slack’s Free plan, <strong>Option B</strong> is implemented first following sandbox validation of the checklist items below. <strong>Option A</strong> remains documented as a clean upgrade path if PayFlow moves to a paid Slack workspace.</p>
+    <nav class="switch" id="selector" aria-label="Select architecture option">
+      <a class="switch-opt" href="#option-a" data-show="a"><span class="switch-k">Option A</span><span class="switch-d">Reference · Paid Slack Plan</span></a>
+      <a class="switch-opt" href="#option-b" data-show="b" aria-current="true"><span class="switch-k">Option B</span><span class="switch-d">Selected · Free Slack Plan</span></a>
+    </nav>
+  </section>
+
+  <!-- ==================== OPTION A ==================== -->
+  <div class="view" id="view-a" hidden>
+  <header class="view-head">
+    <p class="eyebrow">Option A · Reference Architecture (Requires Paid Slack Plan)</p>
+    <h2>Direct REST API &amp; Slack Custom Workflow</h2>
+    <p class="lede">Two Freshdesk ticket-update rules and one Slack workflow with two custom Deno steps. Freshdesk triggers Slack via webhook when L1 escalates, L2 responds through a structured modal form, and Slack writes a tagged private note back to Freshdesk via API—automatically returning the ticket to L1.</p>
+    <dl class="facts">
+      <div><dt>Trigger</dt><dd>L1 updates ticket status to Escalated</dd></div>
+      <div><dt>Outbound (FD → Slack)</dt><dd>Freshdesk webhook to Slack Workflow Builder</dd></div>
+      <div><dt>Inbound (Slack → FD)</dt><dd>Private note via REST API prefixed <code>L2-SLACK</code></dd></div>
+      <div><dt>Customer Update</dt><dd>L1 sends canned response <code>/retry</code></dd></div>
+      <div><dt>Configuration</dt><dd>Freshdesk: 2 rules + 1 API key · Slack: 1 workflow + 2 custom steps</dd></div>
+    </dl>
+  </header>
+
+  <section id="a-flow" aria-labelledby="a-flow-t">
+    <h3 id="a-flow-t">End-to-End Swimlane Architecture</h3>
+    <p class="section-lede">Each vertical lane represents a role or platform. Click any numbered node to jump directly to its implementation step.</p>
+    <figure class="diagram">
+      <div class="scroll-x">
+        <svg class="swim" viewBox="0 0 1290 1012" role="img" aria-label="17-step swimlane architecture diagram for Option A showing WhatsApp intake, AI triage, L1 escalation webhook, Slack custom steps, L2 modal form reply, Freshdesk REST API private note, Rule 2 notification, and automated resolution." xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a-ah" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-ah-slack" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="ah-slack" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-ah-rule" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="ah-rule" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <rect class="slack-lane" x="770" y="56" width="250" height="948"/>
+          <path class="lane-head" d="M20,12 Q20,0 32,0 H1258 Q1270,0 1270,12 V56 H20 Z"/>
+          <line class="lane-div" x1="270" y1="0" x2="270" y2="1004"/>
+          <line class="lane-div" x1="520" y1="0" x2="520" y2="1004"/>
+          <line class="lane-div" x1="770" y1="0" x2="770" y2="1004"/>
+          <line class="lane-div" x1="1020" y1="0" x2="1020" y2="1004"/>
+          <line class="band-div" x1="20" y1="360" x2="1270" y2="360"/>
+          <line class="band-div" x1="20" y1="570" x2="1270" y2="570"/>
+          <line class="band-div" x1="20" y1="700" x2="1270" y2="700"/>
+          <rect class="frame" x="20" y="0" width="1250" height="1004" rx="12"/>
+
+          <text class="t-lane" x="145" y="26" text-anchor="middle">Merchant / Customer</text>
+          <text class="t-lane-sub" x="145" y="43" text-anchor="middle">WhatsApp</text>
+          <text class="t-lane" x="395" y="26" text-anchor="middle">AI Agent &amp; L1 Support</text>
+          <text class="t-lane-sub" x="395" y="43" text-anchor="middle">Freshdesk Omni</text>
+          <text class="t-lane" x="645" y="26" text-anchor="middle">Automation Rules</text>
+          <text class="t-lane-sub" x="645" y="43" text-anchor="middle">Freshdesk Ticket Updates</text>
+          <text class="t-lane" x="895" y="26" text-anchor="middle">Slack Workflow</text>
+          <text class="t-lane-sub" x="895" y="43" text-anchor="middle">Deno SDK · Custom Steps</text>
+          <text class="t-lane" x="1145" y="26" text-anchor="middle">L2 Engineering</text>
+          <text class="t-lane-sub" x="1145" y="43" text-anchor="middle">Slack · #l2-payments</text>
+
+          <text class="t-band" x="34" y="78">A · INTAKE &amp; DIAGNOSTICS</text>
+          <text class="t-band" x="34" y="382">B · ESCALATION TO L2</text>
+          <text class="t-band" x="34" y="592">C · L2 RESOLUTION &amp; RETURN</text>
+          <text class="t-band" x="34" y="722">D · CUSTOMER NOTIFICATION &amp; CLOSURE</text>
+
+          <!-- Edges -->
+          <path class="edge" d="M240,121 H300" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="270" y="113" text-anchor="middle">message</text>
+          <path class="edge" d="M395,150 V184" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="404" y="171">handoff</text>
+          <path class="edge" d="M395,242 V272" marker-end="url(#a-ah)"/>
+          <path class="edge" d="M320,305 H240" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="280" y="297" text-anchor="middle">No</text>
+          <path class="edge" d="M395,338 V396" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="404" y="377">Yes</text>
+          <path class="edge" d="M490,425 H550" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="520" y="417" text-anchor="middle">event</text>
+          <path class="edge rule" d="M740,425 H800" marker-end="url(#a-ah-rule)"/>
+          <text class="t-edge rule" x="770" y="417" text-anchor="middle">webhook</text>
+          <path class="edge slack" d="M990,425 H1050" marker-end="url(#a-ah-slack)"/>
+          <text class="t-edge slack" x="1020" y="417" text-anchor="middle">posts</text>
+          <path class="edge" d="M300,425 H145 V488" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="222" y="417" text-anchor="middle">/escalated</text>
+          <path class="edge" d="M1145,454 V606" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="1154" y="532">L2 investigates</text>
+          <path class="edge slack" d="M1050,635 H990" marker-end="url(#a-ah-slack)"/>
+          <text class="t-edge slack" x="1020" y="627" text-anchor="middle">submits</text>
+          <path class="edge slack" d="M800,635 H740" marker-end="url(#a-ah-slack)"/>
+          <text class="t-edge slack" x="770" y="627" text-anchor="middle">REST API</text>
+          <path class="edge rule" d="M550,635 H490" marker-end="url(#a-ah-rule)"/>
+          <text class="t-edge rule" x="520" y="627" text-anchor="middle">alert</text>
+          <path class="edge opt" d="M395,606 V454" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="404" y="524">if L2 needs more info,</text>
+          <text class="t-edge" x="404" y="539">L1 re-escalates</text>
+          <path class="edge" d="M395,664 V765 H240" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="317" y="757" text-anchor="middle">/retry</text>
+          <path class="edge" d="M145,794 V828" marker-end="url(#a-ah)"/>
+          <path class="edge" d="M240,857 H300" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="270" y="849" text-anchor="middle">Confirmed</text>
+          <path class="edge" d="M395,886 V949 H550" marker-end="url(#a-ah)"/>
+          <text class="t-edge" x="472" y="941" text-anchor="middle">time trigger</text>
+
+          <!-- Band A -->
+          <a href="#a-step-1" tabindex="-1"><g class="node">
+            <rect x="50" y="92" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="121" r="10"/><text class="t-num" x="67" y="125" text-anchor="middle">1</text>
+            <text class="t-title" x="84" y="117">Payment Failure</text>
+            <text class="t-sub" x="84" y="134">reports via WhatsApp</text>
+          </g></a>
+          <a href="#a-step-2" tabindex="-1"><g class="node">
+            <rect x="300" y="92" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="121" r="10"/><text class="t-num" x="317" y="125" text-anchor="middle">2</text>
+            <text class="t-title" x="334" y="117">AI Agent Triage</text>
+            <text class="t-sub" x="334" y="134">option 1: routes to L1</text>
+          </g></a>
+          <a href="#a-step-3" tabindex="-1"><g class="node">
+            <rect x="300" y="184" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="213" r="10"/><text class="t-num" x="317" y="217" text-anchor="middle">3</text>
+            <text class="t-title" x="334" y="209">L1 Diagnoses</text>
+            <text class="t-sub" x="334" y="226">/checking · inspects logs</text>
+          </g></a>
+          <a href="#a-step-4" tabindex="-1"><g class="node">
+            <polygon points="395,272 470,305 395,338 320,305"/>
+            <circle class="badge" cx="352" cy="305" r="10"/><text class="t-num" x="352" y="309" text-anchor="middle">4</text>
+            <text class="t-title" x="404" y="301" text-anchor="middle">Backend</text>
+            <text class="t-title" x="404" y="316" text-anchor="middle">fix needed?</text>
+          </g></a>
+          <a href="#a-step-4" tabindex="-1"><g class="node term">
+            <rect x="50" y="276" width="190" height="58" rx="29"/>
+            <text class="t-title" x="145" y="301" text-anchor="middle">L1 Resolves</text>
+            <text class="t-sub" x="145" y="318" text-anchor="middle">standard workflow</text>
+          </g></a>
+
+          <!-- Band B -->
+          <a href="#a-step-5" tabindex="-1"><g class="node">
+            <rect x="300" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="425" r="10"/><text class="t-num" x="317" y="429" text-anchor="middle">5</text>
+            <text class="t-title" x="334" y="421">L1 Escalates</text>
+            <text class="t-sub" x="334" y="438">private note + Escalated</text>
+          </g></a>
+          <a href="#a-step-6" tabindex="-1"><g class="node rule">
+            <rect x="550" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="567" cy="425" r="10"/><text class="t-num" x="567" y="429" text-anchor="middle">6</text>
+            <text class="t-title" x="584" y="421">Rule 1 · Escalate</text>
+            <text class="t-sub" x="584" y="438">webhook with ticket_id</text>
+          </g></a>
+          <a href="#a-step-7" tabindex="-1"><g class="node slack">
+            <rect x="800" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="817" cy="425" r="10"/><text class="t-num" x="817" y="429" text-anchor="middle">7</text>
+            <text class="t-title" x="834" y="421">Fetches L1 Note</text>
+            <text class="t-sub" x="834" y="438">GET API, formats alert</text>
+          </g></a>
+          <a href="#a-step-8" tabindex="-1"><g class="node">
+            <rect x="1050" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="1067" cy="425" r="10"/><text class="t-num" x="1067" y="429" text-anchor="middle">8</text>
+            <text class="t-title" x="1084" y="421">Alert in #l2-payments</text>
+            <text class="t-sub" x="1084" y="438">Reply to L1 button</text>
+          </g></a>
+          <a href="#a-step-9" tabindex="-1"><g class="node">
+            <rect x="50" y="488" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="517" r="10"/><text class="t-num" x="67" y="521" text-anchor="middle">9</text>
+            <text class="t-title" x="84" y="513">Receives /escalated</text>
+            <text class="t-sub" x="84" y="530">“checking with specialists”</text>
+          </g></a>
+
+          <!-- Band C -->
+          <a href="#a-step-10" tabindex="-1"><g class="node">
+            <rect x="1050" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="1067" cy="635" r="10"/><text class="t-num" x="1067" y="639" text-anchor="middle">10</text>
+            <text class="t-title" x="1084" y="631">L2 Responds</text>
+            <text class="t-sub" x="1084" y="648">structured Slack modal</text>
+          </g></a>
+          <a href="#a-step-11" tabindex="-1"><g class="node slack">
+            <rect x="800" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="817" cy="635" r="10"/><text class="t-num" x="817" y="639" text-anchor="middle">11</text>
+            <text class="t-title" x="834" y="631">Writes Private Note</text>
+            <text class="t-sub" x="834" y="648">L2-SLACK prefix via API</text>
+          </g></a>
+          <a href="#a-step-12" tabindex="-1"><g class="node rule">
+            <rect x="550" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="567" cy="635" r="10"/><text class="t-num" x="567" y="639" text-anchor="middle">12</text>
+            <text class="t-title" x="584" y="631">Rule 2 · L2 Replied</text>
+            <text class="t-sub" x="584" y="648">In Progress + email L1</text>
+          </g></a>
+          <a href="#a-step-13" tabindex="-1"><g class="node">
+            <rect x="300" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="635" r="10"/><text class="t-num" x="317" y="639" text-anchor="middle">13</text>
+            <text class="t-title" x="334" y="631">L1 Reads Note</text>
+            <text class="t-sub" x="334" y="648">notifies merchant</text>
+          </g></a>
+
+          <!-- Band D -->
+          <a href="#a-step-14" tabindex="-1"><g class="node">
+            <rect x="50" y="736" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="765" r="10"/><text class="t-num" x="67" y="769" text-anchor="middle">14</text>
+            <text class="t-title" x="84" y="761">Receives /retry</text>
+            <text class="t-sub" x="84" y="778">“please retry payment”</text>
+          </g></a>
+          <a href="#a-step-15" tabindex="-1"><g class="node">
+            <rect x="50" y="828" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="857" r="10"/><text class="t-num" x="67" y="861" text-anchor="middle">15</text>
+            <text class="t-title" x="84" y="853">Retries Payment</text>
+            <text class="t-sub" x="84" y="870">“Success, went through!”</text>
+          </g></a>
+          <a href="#a-step-16" tabindex="-1"><g class="node">
+            <rect x="300" y="828" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="857" r="10"/><text class="t-num" x="317" y="861" text-anchor="middle">16</text>
+            <text class="t-title" x="334" y="853">L1 Marks Resolved</text>
+            <text class="t-sub" x="334" y="870">SLA clock stops</text>
+          </g></a>
+          <a href="#a-step-17" tabindex="-1"><g class="node rule">
+            <rect x="550" y="920" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="567" cy="949" r="10"/><text class="t-num" x="567" y="953" text-anchor="middle">17</text>
+            <text class="t-title" x="584" y="945">Auto-Close Rule</text>
+            <text class="t-sub" x="584" y="962">Resolved → Closed</text>
+          </g></a>
+        </svg>
+      </div>
+      <figcaption>Freshdesk and Slack communicate directly via webhooks and REST API calls—no external middleware, VPS, or iPaaS subscription required.</figcaption>
+      <div class="legend">
+        <span><svg width="30" height="10" aria-hidden="true"><line class="edge rule" x1="0" y1="5" x2="30" y2="5"/></svg>Freshdesk Automation Rule</span>
+        <span><svg width="30" height="10" aria-hidden="true"><line class="edge slack" x1="0" y1="5" x2="30" y2="5"/></svg>Slack Workflow &amp; Custom Deno Steps</span>
+        <span><svg width="30" height="10" aria-hidden="true"><line class="edge opt" x1="0" y1="5" x2="30" y2="5"/></svg>Loop only if L2 requests more details</span>
+      </div>
+    </figure>
+  </section>
+
+  <section id="a-detection" aria-labelledby="a-detection-t">
+    <h3 id="a-detection-t">How Freshdesk Detects the L2 Reply</h3>
+    <p class="section-lede">A structured private note acts as the deterministic state signal. The Slack step injects a fixed prefix so Rule 2 can safely distinguish L2 engineering responses from internal L1 notes.</p>
+    <div class="example">
+      <div class="ex">
+        <h4>Private Note Created by Slack Step</h4>
+        <p class="msg">L2-SLACK · Ana: Duplicate-transaction lock on gateway. Cleared the idempotency token—merchant can retry now.</p>
+      </div>
+      <div class="ex">
+        <h4>Automated Reaction by Rule 2</h4>
+        <p>Matches <code>L2-SLACK</code> in <em>Last interaction</em>, transitions status to <strong>In Progress</strong>, and emails the assigned L1 agent.</p>
+      </div>
+    </div>
+    <ol class="explain">
+      <li>The prefix separates L2 updates from L1 notes with zero custom ticket fields required.</li>
+      <li>If L2 needs additional details, L1 logs a new private note and resets status to <em>Escalated</em>, re-firing Rule 1 with the latest context.</li>
+      <li>If a webhook delivery fails, Freshdesk alerts workspace admins via email and retries every 30 minutes (up to 48 attempts).</li>
+    </ol>
+    <p class="callout"><strong>Why this lives in Ticket Rules rather than AI Studio:</strong> AI Studio workflows only trigger on inbound customer messages or internal bot events—they cannot pause asynchronously waiting for an inbound Slack callback. Keeping escalation logic inside Freshdesk Ticket Update rules keeps the architecture deterministic and decoupled.</p>
+  </section>
+
+  <section id="a-freshdesk" aria-labelledby="a-fd-t">
+    <h3 id="a-fd-t">Freshdesk Configuration</h3>
+    <p class="section-lede">Seven steps, zero marketplace installs. Rules live under <strong>Admin › Automations › Ticket Updates</strong>.</p>
+    <div class="steps">
+      <article class="step" id="a-fd-1">
+        <div class="step-head"><span class="num">1</span><h4>Verify Ticket Statuses</h4><span class="chip">Ticket Fields</span></div>
+        <ul>
+          <li>Confirm <strong>Escalated</strong> exists in Admin › Ticket Fields › Status.</li>
+          <li>Create <strong>In Progress</strong> if missing so returned tickets visually stand out in L1’s queue.</li>
+        </ul>
+      </article>
+      <article class="step" id="a-fd-2">
+        <div class="step-head"><span class="num">2</span><h4>Generate Service API Key</h4><span class="chip">Agent Profile</span></div>
+        <ul>
+          <li>Profile Icon › Profile Settings › View API Key.</li>
+          <li>Use an agent/service account with access to Partner Support tickets (L2 notes appear under this author).</li>
+        </ul>
+      </article>
+      <article class="step" id="a-fd-3">
+        <div class="step-head"><span class="num rule">3</span><h4>Rule 1 · Escalate to L2</h4><span class="chip rule">New Rule</span></div>
+<pre><code>When action performed by: Agent
+Event: Status is changed
+       from Any to Escalated
+Action: Trigger Webhook
+  Request Type: POST
+  URL: &lt;Slack Workflow Webhook URL&gt;
+  Encoding: JSON
+  Content: Advanced
+  {"ticket_id": "{{ticket.id}}",
+   "agent": "{{ticket.agent.name}}"}</code></pre>
+        <p class="note">Intentionally excludes the raw L1 note from the JSON payload so unescaped quotes or line breaks never corrupt the webhook body.</p>
+      </article>
+      <article class="step" id="a-fd-4">
+        <div class="step-head"><span class="num rule">4</span><h4>Rule 2 · L2 Replied</h4><span class="chip rule">New Rule</span></div>
+<pre><code>When action performed by: Agent
+Event: Note is added (Private)
+Condition: Last interaction
+           contains L2-SLACK
+Actions:
+  1. Set Status as In Progress
+  2. Send email to assigned agent:
+     "L2 replied on ticket {{ticket.id}}"</code></pre>
+        <p class="note">Validates automatically without needing any additional status fields.</p>
+      </article>
+      <article class="step" id="a-fd-5">
+        <div class="step-head"><span class="num">5</span><h4>Guard Existing Status Rules</h4><span class="chip">Rule Hygiene</span></div>
+        <p>Exclude <strong>Escalated</strong> from both <em>“Set to Pending when agent replies”</em> and the default <em>“Reopen ticket when requester replies”</em> rule so customer messages during L2 investigation don’t prematurely break the Escalated state.</p>
+      </article>
+      <article class="step" id="a-fd-6">
+        <div class="step-head"><span class="num">6</span><h4>Unit-Test Rule 2 via API</h4><span class="chip">Postman / curl</span></div>
+<pre><code>POST https://demo-support.freshdesk.com
+     /api/v2/tickets/&lt;id&gt;/notes
+Basic Auth: &lt;API_KEY&gt; : X
+{"body": "L2-SLACK · Test: issue cleared",
+ "private": true}</code></pre>
+        <p class="note">Run against a test ticket in <em>Escalated</em> status. Verify status flips to <em>In Progress</em> and email fires.</p>
+      </article>
+      <article class="step" id="a-fd-7">
+        <div class="step-head"><span class="num">7</span><h4>Credential &amp; URL Handoff</h4><span class="chip">Go-Live</span></div>
+        <ul>
+          <li>Share domain, encrypted API key, and <code>L2-SLACK</code> note contract with Slack engineering.</li>
+          <li>Paste Slack’s generated webhook URL into Rule 1 and enable.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="a-slack" aria-labelledby="a-sl-t">
+    <h3 id="a-sl-t">Slack App &amp; Workflow Setup</h3>
+    <p class="section-lede">One Slack Workflow backed by two lightweight Deno custom steps—hosted directly on Slack’s managed runtime.</p>
+    <div class="steps">
+      <article class="step" id="a-sl-1">
+        <div class="step-head"><span class="num">1</span><h4>Channel &amp; Prerequisites</h4><span class="chip">Slack</span></div>
+        <ul>
+          <li>Private channel <code>#l2-payments</code> with L2 engineering team.</li>
+          <li>Paid Slack workspace plan (required for webhook triggers and Deno custom steps).</li>
+          <li>Workspace admin approval for custom app deployment.</li>
+        </ul>
+      </article>
+      <article class="step" id="a-sl-2">
+        <div class="step-head"><span class="num slack">2</span><h4>Custom Step · Fetch Ticket Note</h4><span class="chip slack">Deno SDK</span></div>
+<pre><code>Input: ticket_id
+GET /api/v2/tickets/{id}/conversations
+  (extract latest private note)
+Output: l1_note</code></pre>
+      </article>
+      <article class="step" id="a-sl-3">
+        <div class="step-head"><span class="num slack">3</span><h4>Custom Step · Create Private Note</h4><span class="chip slack">Deno SDK</span></div>
+<pre><code>Inputs: ticket_id, reply_text, author
+POST /api/v2/tickets/{id}/notes
+  {"body":
+    "L2-SLACK · &lt;author&gt;: &lt;reply_text&gt;",
+   "private": true}
+Output: status</code></pre>
+        <p class="note">If the POST call returns a non-2xx error, post a visible failure notice in the thread so L2 never assumes L1 received the update.</p>
+      </article>
+      <article class="step" id="a-sl-4">
+        <div class="step-head"><span class="num slack">4</span><h4>Deploy via Slack CLI</h4><span class="chip slack">Deployment</span></div>
+        <ul>
+          <li>Declare <code>outgoingDomains: ["demo-support.freshdesk.com"]</code> in <code>manifest.ts</code>.</li>
+          <li>Store secret with <code>slack env add FRESHDESK_API_KEY</code> and deploy via <code>slack deploy</code>.</li>
+        </ul>
+      </article>
+      <article class="step" id="a-sl-5">
+        <div class="step-head"><span class="num">5</span><h4>Assemble Workflow Builder</h4><span class="chip">Workflow</span></div>
+        <ol>
+          <li>Webhook trigger with inputs: <code>ticket_id</code> and <code>agent</code>.</li>
+          <li>Step: <em>Fetch Ticket Note</em>.</li>
+          <li>Post card to <code>#l2-payments</code> with ticket ID, L1 agent, diagnostic note, and <strong>Reply to L1</strong> button.</li>
+          <li>Open modal form with required <em>Resolution / Reply</em> text field.</li>
+          <li>Step: <em>Create Private Note</em>.</li>
+          <li>Post confirmation message in the thread showing who responded.</li>
+        </ol>
+        <p class="note">Treat the webhook URL as a secret credential—anyone with the URL can trigger the workflow.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="a-steps" aria-labelledby="a-steps-t">
+    <h3 id="a-steps-t">Step-by-Step Walkthrough</h3>
+    <p class="section-lede">All 17 lifecycle steps mapped to owner and system.</p>
+    <ol class="walk">
+      <li id="a-step-1"><span class="num">1</span><p><span class="who">Merchant.</span> Reports a live checkout failure via WhatsApp.</p></li>
+      <li id="a-step-2"><span class="num">2</span><p><span class="who">AI Agent.</span> Presents triage menu; option 1 routes immediately to Partner Support (L1).</p></li>
+      <li id="a-step-3"><span class="num">3</span><p><span class="who">L1 Agent.</span> Replies with <code>/checking</code> and verifies merchant account &amp; gateway logs.</p></li>
+      <li id="a-step-4"><span class="num">4</span><p><span class="who">L1 Agent.</span> Resolves user errors directly; escalates backend or gateway blocks.</p></li>
+      <li id="a-step-5"><span class="num">5</span><p><span class="who">L1 Agent.</span> Logs diagnostic private note, then changes status to <strong>Escalated</strong>.</p></li>
+      <li id="a-step-6"><span class="num rule">6</span><p><span class="who">Rule 1.</span> Fires JSON webhook with <code>ticket_id</code> to Slack. <a href="#a-fd-3">View rule</a></p></li>
+      <li id="a-step-7"><span class="num slack">7</span><p><span class="who">Slack Workflow.</span> Fetches L1’s note cleanly via Freshdesk API. <a href="#a-sl-2">View step</a></p></li>
+      <li id="a-step-8"><span class="num">8</span><p><span class="who">L2 Engineering.</span> Sees structured alert in <code>#l2-payments</code> with Reply button.</p></li>
+      <li id="a-step-9"><span class="num">9</span><p><span class="who">Merchant.</span> Receives <code>/escalated</code> reassurance message while L2 investigates.</p></li>
+      <li id="a-step-10"><span class="num">10</span><p><span class="who">L2 Engineering.</span> Fixes gateway issue, clicks Reply to L1, and submits modal form.</p></li>
+      <li id="a-step-11"><span class="num slack">11</span><p><span class="who">Slack Workflow.</span> Posts private note prefixed <code>L2-SLACK</code> to Freshdesk. <a href="#a-sl-3">View step</a></p></li>
+      <li id="a-step-12"><span class="num rule">12</span><p><span class="who">Rule 2.</span> Detects prefix, moves ticket to <strong>In Progress</strong>, and alerts L1. <a href="#a-fd-4">View rule</a></p></li>
+      <li id="a-step-13"><span class="num">13</span><p><span class="who">L1 Agent.</span> Reviews L2 fix and notifies merchant (or re-escalates if more info was requested).</p></li>
+      <li id="a-step-14"><span class="num">14</span><p><span class="who">Merchant.</span> Receives <code>/retry</code> prompt.</p></li>
+      <li id="a-step-15"><span class="num">15</span><p><span class="who">Merchant.</span> Retries transaction and confirms payment succeeded.</p></li>
+      <li id="a-step-16"><span class="num">16</span><p><span class="who">L1 Agent.</span> Marks ticket <strong>Resolved</strong>, stopping the SLA timer.</p></li>
+      <li id="a-step-17"><span class="num rule">17</span><p><span class="who">Time-Trigger Rule.</span> Auto-closes Resolved tickets after configured grace window (24h or 72h per SLA policy).</p></li>
+    </ol>
+  </section>
+
+  <section id="a-validate" aria-labelledby="a-validate-t">
+    <h3 id="a-validate-t">Pre-Production Validation &amp; Risks</h3>
+    <p class="section-lede">Items to confirm if migrating to Option A on a paid Slack plan.</p>
+    <div class="checks">
+      <div class="check"><span class="tag decision">Decision</span><p>Kept as reference architecture because the client currently uses Slack’s Free plan; <a href="#option-b">Option B</a> is the active deployment path.</p></div>
+      <div class="check"><span class="tag validate">Validate</span><p>Verify API-created private notes trigger Rule 2 when Freshdesk Threaded Conversations are active (confirmed via Step 6 curl test).</p></div>
+      <div class="check"><span class="tag validate">Validate</span><p>Confirm WhatsApp-originated tickets return private notes consistently via <code>/api/v2/tickets/{id}/conversations</code>.</p></div>
+      <div class="check"><span class="tag risk">Risk</span><p>Rate limits: Freshdesk enforces 1,000 webhook calls/hour (with 30-min retries); Slack webhook triggers allow 1 request/sec and reject payloads with missing variables.</p></div>
+    </div>
+    <p class="callout"><strong>Intentional Simplification:</strong> Avoided adding custom <em>L2 Status</em> fields or secondary polling rules. Using the deterministic <code>L2-SLACK</code> note contract keeps admin maintenance near zero while still supporting optional reporting fields later.</p>
+  </section>
+
+  <p class="other"><a href="#option-b">Switch to Option B · Free Slack Plan (Selected)</a></p>
+  </div>
+
+  <!-- ==================== OPTION B ==================== -->
+  <div class="view" id="view-b">
+  <header class="view-head">
+    <p class="eyebrow">Option B · Selected Rollout Path (Free Slack Plan · Zero Code)</p>
+    <h2>Official Freshdesk for Slack App Integration</h2>
+    <p class="lede">One bridge group and two ticket-update rules in Freshdesk paired with the official Freshdesk for Slack app. Rule 1 assigns escalated tickets to a group mapped to <code>#l2-payments</code>, L2 replies right inside the Slack thread (synced automatically as private notes), and appending <code>L2-OK</code> returns the ticket to L1.</p>
+    <dl class="facts">
+      <div><dt>Trigger</dt><dd>L1 updates ticket status to Escalated</dd></div>
+      <div><dt>Outbound (FD → Slack)</dt><dd>Rule 1 routes ticket to bridge group linked to <code>#l2-payments</code></dd></div>
+      <div><dt>Inbound (Slack → FD)</dt><dd>Thread reply auto-saved as private note with Slack link</dd></div>
+      <div><dt>Customer Update</dt><dd>L1 sends canned response <code>/retry</code></dd></div>
+      <div><dt>Configuration</dt><dd>Freshdesk: 1 bridge group + 2 rules · Slack: install app &amp; map channel</dd></div>
+    </dl>
+  </header>
+
+  <section id="b-flow" aria-labelledby="b-flow-t">
+    <h3 id="b-flow-t">End-to-End Swimlane Architecture</h3>
+    <p class="section-lede">Zero custom code and zero external servers. Click any numbered node to jump to its configuration details.</p>
+    <figure class="diagram">
+      <div class="scroll-x">
+        <svg class="swim" viewBox="0 0 1290 1012" role="img" aria-label="17-step swimlane architecture diagram for Option B showing WhatsApp intake, AI triage, L1 escalation to bridge group, Freshdesk for Slack app thread sync, L2 reply with L2-OK trigger, Rule 2 return to L1, and automated ticket closure." xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="b-ah" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="b-ah-slack" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="ah-slack" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="b-ah-rule" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path class="ah-rule" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <rect class="slack-lane" x="770" y="56" width="250" height="948"/>
+          <path class="lane-head" d="M20,12 Q20,0 32,0 H1258 Q1270,0 1270,12 V56 H20 Z"/>
+          <line class="lane-div" x1="270" y1="0" x2="270" y2="1004"/>
+          <line class="lane-div" x1="520" y1="0" x2="520" y2="1004"/>
+          <line class="lane-div" x1="770" y1="0" x2="770" y2="1004"/>
+          <line class="lane-div" x1="1020" y1="0" x2="1020" y2="1004"/>
+          <line class="band-div" x1="20" y1="360" x2="1270" y2="360"/>
+          <line class="band-div" x1="20" y1="570" x2="1270" y2="570"/>
+          <line class="band-div" x1="20" y1="700" x2="1270" y2="700"/>
+          <rect class="frame" x="20" y="0" width="1250" height="1004" rx="12"/>
+
+          <text class="t-lane" x="145" y="26" text-anchor="middle">Merchant / Customer</text>
+          <text class="t-lane-sub" x="145" y="43" text-anchor="middle">WhatsApp</text>
+          <text class="t-lane" x="395" y="26" text-anchor="middle">AI Agent &amp; L1 Support</text>
+          <text class="t-lane-sub" x="395" y="43" text-anchor="middle">Freshdesk Omni</text>
+          <text class="t-lane" x="645" y="26" text-anchor="middle">Automation Rules</text>
+          <text class="t-lane-sub" x="645" y="43" text-anchor="middle">Freshdesk Ticket Updates</text>
+          <text class="t-lane" x="895" y="26" text-anchor="middle">Freshdesk for Slack</text>
+          <text class="t-lane-sub" x="895" y="43" text-anchor="middle">Official App · Zero Code</text>
+          <text class="t-lane" x="1145" y="26" text-anchor="middle">L2 Engineering</text>
+          <text class="t-lane-sub" x="1145" y="43" text-anchor="middle">Slack · #l2-payments</text>
+
+          <text class="t-band" x="34" y="78">A · INTAKE &amp; DIAGNOSTICS</text>
+          <text class="t-band" x="34" y="382">B · ESCALATION TO L2</text>
+          <text class="t-band" x="34" y="592">C · L2 RESOLUTION &amp; RETURN</text>
+          <text class="t-band" x="34" y="722">D · CUSTOMER NOTIFICATION &amp; CLOSURE</text>
+
+          <!-- Edges -->
+          <path class="edge" d="M240,121 H300" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="270" y="113" text-anchor="middle">message</text>
+          <path class="edge" d="M395,150 V184" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="404" y="171">handoff</text>
+          <path class="edge" d="M395,242 V272" marker-end="url(#b-ah)"/>
+          <path class="edge" d="M320,305 H240" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="280" y="297" text-anchor="middle">No</text>
+          <path class="edge" d="M395,338 V396" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="404" y="377">Yes</text>
+          <path class="edge" d="M490,425 H550" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="520" y="417" text-anchor="middle">event</text>
+          <path class="edge rule" d="M740,425 H800" marker-end="url(#b-ah-rule)"/>
+          <text class="t-edge rule" x="770" y="417" text-anchor="middle">group</text>
+          <path class="edge slack" d="M990,425 H1050" marker-end="url(#b-ah-slack)"/>
+          <text class="t-edge slack" x="1020" y="417" text-anchor="middle">posts</text>
+          <path class="edge" d="M300,425 H145 V488" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="222" y="417" text-anchor="middle">/escalated</text>
+          <path class="edge" d="M1145,454 V606" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="1154" y="532">L2 investigates</text>
+          <path class="edge slack" d="M1050,635 H990" marker-end="url(#b-ah-slack)"/>
+          <text class="t-edge slack" x="1020" y="627" text-anchor="middle">thread</text>
+          <path class="edge slack" d="M800,635 H740" marker-end="url(#b-ah-slack)"/>
+          <text class="t-edge slack" x="770" y="627" text-anchor="middle">note</text>
+          <path class="edge rule" d="M550,635 H490" marker-end="url(#b-ah-rule)"/>
+          <text class="t-edge rule" x="520" y="627" text-anchor="middle">alert</text>
+          <path class="edge opt" d="M395,606 V454" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="404" y="524">if L2 asks a question,</text>
+          <text class="t-edge" x="404" y="539">L1 replies via note</text>
+          <path class="edge" d="M395,664 V765 H240" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="317" y="757" text-anchor="middle">/retry</text>
+          <path class="edge" d="M145,794 V828" marker-end="url(#b-ah)"/>
+          <path class="edge" d="M240,857 H300" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="270" y="849" text-anchor="middle">Confirmed</text>
+          <path class="edge" d="M395,886 V949 H550" marker-end="url(#b-ah)"/>
+          <text class="t-edge" x="472" y="941" text-anchor="middle">time trigger</text>
+
+          <!-- Band A -->
+          <a href="#b-step-1" tabindex="-1"><g class="node">
+            <rect x="50" y="92" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="121" r="10"/><text class="t-num" x="67" y="125" text-anchor="middle">1</text>
+            <text class="t-title" x="84" y="117">Payment Failure</text>
+            <text class="t-sub" x="84" y="134">reports via WhatsApp</text>
+          </g></a>
+          <a href="#b-step-2" tabindex="-1"><g class="node">
+            <rect x="300" y="92" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="121" r="10"/><text class="t-num" x="317" y="125" text-anchor="middle">2</text>
+            <text class="t-title" x="334" y="117">AI Agent Triage</text>
+            <text class="t-sub" x="334" y="134">option 1: routes to L1</text>
+          </g></a>
+          <a href="#b-step-3" tabindex="-1"><g class="node">
+            <rect x="300" y="184" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="213" r="10"/><text class="t-num" x="317" y="217" text-anchor="middle">3</text>
+            <text class="t-title" x="334" y="209">L1 Diagnoses</text>
+            <text class="t-sub" x="334" y="226">/checking · inspects logs</text>
+          </g></a>
+          <a href="#b-step-4" tabindex="-1"><g class="node">
+            <polygon points="395,272 470,305 395,338 320,305"/>
+            <circle class="badge" cx="352" cy="305" r="10"/><text class="t-num" x="352" y="309" text-anchor="middle">4</text>
+            <text class="t-title" x="404" y="301" text-anchor="middle">Backend</text>
+            <text class="t-title" x="404" y="316" text-anchor="middle">fix needed?</text>
+          </g></a>
+          <a href="#b-step-4" tabindex="-1"><g class="node term">
+            <rect x="50" y="276" width="190" height="58" rx="29"/>
+            <text class="t-title" x="145" y="301" text-anchor="middle">L1 Resolves</text>
+            <text class="t-sub" x="145" y="318" text-anchor="middle">standard workflow</text>
+          </g></a>
+
+          <!-- Band B -->
+          <a href="#b-step-5" tabindex="-1"><g class="node">
+            <rect x="300" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="425" r="10"/><text class="t-num" x="317" y="429" text-anchor="middle">5</text>
+            <text class="t-title" x="334" y="421">L1 Escalates</text>
+            <text class="t-sub" x="334" y="438">Escalated, then note</text>
+          </g></a>
+          <a href="#b-step-6" tabindex="-1"><g class="node rule">
+            <rect x="550" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="567" cy="425" r="10"/><text class="t-num" x="567" y="429" text-anchor="middle">6</text>
+            <text class="t-title" x="584" y="421">Rule 1 · Escalate</text>
+            <text class="t-sub" x="584" y="438">assigns L2 bridge group</text>
+          </g></a>
+          <a href="#b-step-7" tabindex="-1"><g class="node slack">
+            <rect x="800" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="817" cy="425" r="10"/><text class="t-num" x="817" y="429" text-anchor="middle">7</text>
+            <text class="t-title" x="834" y="421">Posts Ticket Card</text>
+            <text class="t-sub" x="834" y="438">to mapped Slack channel</text>
+          </g></a>
+          <a href="#b-step-8" tabindex="-1"><g class="node">
+            <rect x="1050" y="396" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="1067" cy="425" r="10"/><text class="t-num" x="1067" y="429" text-anchor="middle">8</text>
+            <text class="t-title" x="1084" y="421">Card in #l2-payments</text>
+            <text class="t-sub" x="1084" y="438">L1 note appears in thread</text>
+          </g></a>
+          <a href="#b-step-9" tabindex="-1"><g class="node">
+            <rect x="50" y="488" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="517" r="10"/><text class="t-num" x="67" y="521" text-anchor="middle">9</text>
+            <text class="t-title" x="84" y="513">Receives /escalated</text>
+            <text class="t-sub" x="84" y="530">“checking with specialists”</text>
+          </g></a>
+
+          <!-- Band C -->
+          <a href="#b-step-10" tabindex="-1"><g class="node">
+            <rect x="1050" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="1067" cy="635" r="10"/><text class="t-num" x="1067" y="639" text-anchor="middle">10</text>
+            <text class="t-title" x="1084" y="631">L2 Responds</text>
+            <text class="t-sub" x="1084" y="648">in thread with L2-OK</text>
+          </g></a>
+          <a href="#b-step-11" tabindex="-1"><g class="node slack">
+            <rect x="800" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="817" cy="635" r="10"/><text class="t-num" x="817" y="639" text-anchor="middle">11</text>
+            <text class="t-title" x="834" y="631">Syncs Private Note</text>
+            <text class="t-sub" x="834" y="648">with link to Slack thread</text>
+          </g></a>
+          <a href="#b-step-12" tabindex="-1"><g class="node rule">
+            <rect x="550" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="567" cy="635" r="10"/><text class="t-num" x="567" y="639" text-anchor="middle">12</text>
+            <text class="t-title" x="584" y="631">Rule 2 · L2 Replied</text>
+            <text class="t-sub" x="584" y="648">returns to L1 + alert</text>
+          </g></a>
+          <a href="#b-step-13" tabindex="-1"><g class="node">
+            <rect x="300" y="606" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="635" r="10"/><text class="t-num" x="317" y="639" text-anchor="middle">13</text>
+            <text class="t-title" x="334" y="631">L1 Reads Note</text>
+            <text class="t-sub" x="334" y="648">notifies merchant</text>
+          </g></a>
+
+          <!-- Band D -->
+          <a href="#b-step-14" tabindex="-1"><g class="node">
+            <rect x="50" y="736" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="765" r="10"/><text class="t-num" x="67" y="769" text-anchor="middle">14</text>
+            <text class="t-title" x="84" y="761">Receives /retry</text>
+            <text class="t-sub" x="84" y="778">“please retry payment”</text>
+          </g></a>
+          <a href="#b-step-15" tabindex="-1"><g class="node">
+            <rect x="50" y="828" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="67" cy="857" r="10"/><text class="t-num" x="67" y="861" text-anchor="middle">15</text>
+            <text class="t-title" x="84" y="853">Retries Payment</text>
+            <text class="t-sub" x="84" y="870">“Success, went through!”</text>
+          </g></a>
+          <a href="#b-step-16" tabindex="-1"><g class="node">
+            <rect x="300" y="828" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="317" cy="857" r="10"/><text class="t-num" x="317" y="861" text-anchor="middle">16</text>
+            <text class="t-title" x="334" y="853">L1 Marks Resolved</text>
+            <text class="t-sub" x="334" y="870">SLA clock stops</text>
+          </g></a>
+          <a href="#b-step-17" tabindex="-1"><g class="node rule">
+            <rect x="550" y="920" width="190" height="58" rx="8"/>
+            <circle class="badge" cx="567" cy="949" r="10"/><text class="t-num" x="567" y="953" text-anchor="middle">17</text>
+            <text class="t-title" x="584" y="945">Auto-Close Rule</text>
+            <text class="t-sub" x="584" y="962">Resolved → Closed</text>
+          </g></a>
+        </svg>
+      </div>
+      <figcaption>The official Freshworks app handles bidirectional sync: posting escalated tickets into Slack and mirroring thread replies back as private Freshdesk notes—zero custom code or servers.</figcaption>
+      <div class="legend">
+        <span><svg width="30" height="10" aria-hidden="true"><line class="edge rule" x1="0" y1="5" x2="30" y2="5"/></svg>Freshdesk Automation Rule</span>
+        <span><svg width="30" height="10" aria-hidden="true"><line class="edge slack" x1="0" y1="5" x2="30" y2="5"/></svg>Official Freshdesk for Slack App</span>
+        <span><svg width="30" height="10" aria-hidden="true"><line class="edge opt" x1="0" y1="5" x2="30" y2="5"/></svg>Back-and-forth questions stay in the same thread</span>
+      </div>
+    </figure>
+  </section>
+
+  <section id="b-detection" aria-labelledby="b-detection-t">
+    <h3 id="b-detection-t">How Freshdesk Detects L2 Completion</h3>
+    <p class="section-lede">Every thread reply becomes a private note in Freshdesk. Rule 2 waits specifically for the keyword <code>L2-OK</code> so L2 can collaborate freely before handing the ticket back.</p>
+    <div class="example">
+      <div class="ex">
+        <h4>L2 Reply in Slack Thread</h4>
+        <p class="msg">Duplicate-transaction lock on gateway. Cleared the idempotency token—merchant can retry now. L2-OK</p>
+      </div>
+      <div class="ex">
+        <h4>Automated Reaction by Rule 2</h4>
+        <p>Detects <code>L2-OK</code>, reassigns the ticket to <strong>Partner Support</strong>, switches status to <strong>In Progress</strong>, and emails the assigned L1 agent.</p>
+      </div>
+    </div>
+    <ol class="explain">
+      <li>Without <code>L2-OK</code>, Rule 2 does not fire—allowing L2 to ask clarifying questions in the thread and L1 to answer via private notes synced right back into the same thread.</li>
+      <li>L1 flips status to <strong>Escalated</strong> first and writes a concise note (&le; 250 chars) immediately after, matching the official app’s outbound note length limit and ensuring the card is already posted.</li>
+      <li>A plain text token (<code>L2-OK</code>) is used instead of a hashtag (<code>#L2-OK</code>) because Slack interprets <code>#</code> as channel references and can mutate synced text.</li>
+    </ol>
+  </section>
+
+  <section id="b-freshdesk" aria-labelledby="b-fd-t">
+    <h3 id="b-fd-t">Freshdesk Configuration</h3>
+    <p class="section-lede">Seven administrative steps under <strong>Admin › Team › Groups</strong> and <strong>Admin › Automations › Ticket Updates</strong>.</p>
+    <div class="steps">
+      <article class="step" id="b-fd-1">
+        <div class="step-head"><span class="num">1</span><h4>Verify Ticket Statuses</h4><span class="chip">Ticket Fields</span></div>
+        <ul>
+          <li>Confirm <strong>Escalated</strong> exists in Admin › Ticket Fields › Status.</li>
+          <li>Add <strong>In Progress</strong> for returned tickets if not already defined.</li>
+        </ul>
+      </article>
+      <article class="step" id="b-fd-2">
+        <div class="step-head"><span class="num">2</span><h4>Create Bridge Agent Group</h4><span class="chip">Groups</span></div>
+        <ul>
+          <li>Admin › Team › Groups › New Group: <strong>L2 Escalation</strong>.</li>
+          <li>Include L1 agents as group members so ticket assignment preserves the original L1 owner.</li>
+          <li>Routing: <strong>Manual</strong> (disable round-robin auto-assignment).</li>
+        </ul>
+        <p class="note">No one works out of this queue—it purely acts as the notification bridge to Slack.</p>
+      </article>
+      <article class="step" id="b-fd-3">
+        <div class="step-head"><span class="num rule">3</span><h4>Rule 1 · Escalate to L2</h4><span class="chip rule">New Rule</span></div>
+<pre><code>When action performed by: Agent
+Event: Status is changed
+       from Any to Escalated
+Action: Assign to Group
+        L2 Escalation</code></pre>
+        <p class="note">Keep disabled until Slack app pairing is complete. During UAT, add a temporary guard (e.g., Subject contains <code>TEST-L2</code>) and remove for go-live.</p>
+      </article>
+      <article class="step" id="b-fd-4">
+        <div class="step-head"><span class="num rule">4</span><h4>Rule 2 · L2 Replied</h4><span class="chip rule">New Rule</span></div>
+<pre><code>When action performed by: Agent
+Event: Note is added (Private)
+Condition: Last interaction
+           contains L2-OK
+Actions:
+  1. Assign to Group: Partner Support
+  2. Set Status as In Progress
+  3. Send email to assigned agent:
+     "L2 replied on ticket {{ticket.id}}"</code></pre>
+        <p class="note">If Rule 2 doesn’t trigger on Slack-synced notes, verify the note author context and adjust the <em>Action performed by</em> actor setting.</p>
+      </article>
+      <article class="step" id="b-fd-5">
+        <div class="step-head"><span class="num">5</span><h4>Guard Existing Status Rules</h4><span class="chip">Rule Hygiene</span></div>
+        <p>Exclude <strong>Escalated</strong> from both <em>“Set to Pending when agent replies”</em> and the default <em>“Reopen ticket when requester replies”</em> rule so active escalations remain intact.</p>
+      </article>
+      <article class="step" id="b-fd-6">
+        <div class="step-head"><span class="num">6</span><h4>Unit-Test Rules Pre-Slack</h4><span class="chip">Sandbox Test</span></div>
+        <ol>
+          <li>Switch a test ticket to <strong>Escalated</strong> → verify group switches to <em>L2 Escalation</em> while keeping the assigned L1 agent.</li>
+          <li>Add a private note containing <code class="nb">Test L2-OK</code> → verify ticket returns to <em>Partner Support</em> and status flips to <em>In Progress</em>.</li>
+        </ol>
+      </article>
+      <article class="step" id="b-fd-7">
+        <div class="step-head"><span class="num">7</span><h4>Prepare Slack Connection</h4><span class="chip">Prerequisites</span></div>
+        <ul>
+          <li>Retrieve Freshdesk Administrator API key (Profile Settings › View API Key).</li>
+          <li>Connection must be authorized by a user who is both a Freshdesk Admin and a member of <code>#l2-payments</code>.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="b-slack" aria-labelledby="b-sl-t">
+    <h3 id="b-sl-t">Slack Workspace Setup</h3>
+    <p class="section-lede">Five zero-code steps directly inside Slack.</p>
+    <div class="steps">
+      <article class="step" id="b-sl-1">
+        <div class="step-head"><span class="num">1</span><h4>Channel &amp; App Slot Check</h4><span class="chip">Slack</span></div>
+        <ul>
+          <li>Private channel <code>#l2-payments</code> containing L2 engineers and the connecting admin.</li>
+          <li>Confirm at least 1 of the 10 Free-plan app slots is available.</li>
+        </ul>
+      </article>
+      <article class="step" id="b-sl-2">
+        <div class="step-head"><span class="num slack">2</span><h4>Install Official App</h4><span class="chip slack">Slack App</span></div>
+        <ol>
+          <li>Open Slack Apps › search <strong>Freshdesk</strong> › click <em>Add to Slack</em> › <em>Allow</em>.</li>
+          <li>Ensure the legacy Slack integration is disabled to prevent duplicate notifications.</li>
+        </ol>
+      </article>
+      <article class="step" id="b-sl-3">
+        <div class="step-head"><span class="num slack">3</span><h4>Authenticate Freshdesk</h4><span class="chip slack">Slack App</span></div>
+        <ol>
+          <li>Open Freshdesk app Home › <em>Settings</em> › <em>Proceed</em>.</li>
+          <li>Domain: <code>demo-support.freshdesk.com</code>.</li>
+          <li>Paste Admin API key and confirm.</li>
+        </ol>
+      </article>
+      <article class="step" id="b-sl-4">
+        <div class="step-head"><span class="num slack">4</span><h4>Map Bridge Group to Channel</h4><span class="chip slack">Slack App</span></div>
+        <ol>
+          <li>In Settings, click <em>Connect</em>.</li>
+          <li>Pair group <strong>L2 Escalation</strong> with channel <code>#l2-payments</code>.</li>
+          <li>Leave priority filter unrestricted so all escalated payment tickets post immediately.</li>
+        </ol>
+      </article>
+      <article class="step" id="b-sl-5">
+        <div class="step-head"><span class="num">5</span><h4>Align L2 Operating Runbook</h4><span class="chip">SOP</span></div>
+        <ul>
+          <li>Always reply inside the ticket’s Slack thread.</li>
+          <li>To ask L1 a question, reply normally without <code>L2-OK</code>.</li>
+          <li>Once resolved, include root cause + <code class="nb">L2-OK</code> in the closing reply.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="b-steps" aria-labelledby="b-steps-t">
+    <h3 id="b-steps-t">Step-by-Step Walkthrough</h3>
+    <p class="section-lede">All 17 lifecycle steps for the zero-code Option B rollout.</p>
+    <ol class="walk">
+      <li id="b-step-1"><span class="num">1</span><p><span class="who">Merchant.</span> Reports checkout payment failure via WhatsApp.</p></li>
+      <li id="b-step-2"><span class="num">2</span><p><span class="who">AI Agent.</span> Shows 3-option triage menu; option 1 transfers to Partner Support (L1).</p></li>
+      <li id="b-step-3"><span class="num">3</span><p><span class="who">L1 Agent.</span> Replies with <code>/checking</code> and runs initial diagnostics.</p></li>
+      <li id="b-step-4"><span class="num">4</span><p><span class="who">L1 Agent.</span> Solves standard user errors; escalates gateway/backend issues.</p></li>
+      <li id="b-step-5"><span class="num">5</span><p><span class="who">L1 Agent.</span> Sets status to <strong>Escalated</strong>, then adds a concise private note (&le; 250 chars).</p></li>
+      <li id="b-step-6"><span class="num rule">6</span><p><span class="who">Rule 1.</span> Assigns ticket to bridge group <strong>L2 Escalation</strong>. <a href="#b-fd-3">View rule</a></p></li>
+      <li id="b-step-7"><span class="num slack">7</span><p><span class="who">Freshdesk for Slack.</span> Posts ticket card to <code>#l2-payments</code> and syncs L1’s note into the thread. <a href="#b-sl-4">View mapping</a></p></li>
+      <li id="b-step-8"><span class="num">8</span><p><span class="who">L2 Engineering.</span> Reviews card and diagnostic note in Slack.</p></li>
+      <li id="b-step-9"><span class="num">9</span><p><span class="who">Merchant.</span> Receives <code>/escalated</code> status update.</p></li>
+      <li id="b-step-10"><span class="num">10</span><p><span class="who">L2 Engineering.</span> Investigates, asks questions in thread if needed, and finishes with root cause + <code class="nb">L2-OK</code>.</p></li>
+      <li id="b-step-11"><span class="num slack">11</span><p><span class="who">Freshdesk for Slack.</span> Mirrors every thread reply as a private note linked to the thread.</p></li>
+      <li id="b-step-12"><span class="num rule">12</span><p><span class="who">Rule 2.</span> Recognizes <code>L2-OK</code>, returns group to Partner Support, sets <strong>In Progress</strong>, and alerts L1. <a href="#b-fd-4">View rule</a></p></li>
+      <li id="b-step-13"><span class="num">13</span><p><span class="who">L1 Agent.</span> Reads L2’s fix and contacts merchant (or replies via private note if L2 asked a question).</p></li>
+      <li id="b-step-14"><span class="num">14</span><p><span class="who">Merchant.</span> Receives <code>/retry</code> instruction.</p></li>
+      <li id="b-step-15"><span class="num">15</span><p><span class="who">Merchant.</span> Retries payment and confirms completion.</p></li>
+      <li id="b-step-16"><span class="num">16</span><p><span class="who">L1 Agent.</span> Marks ticket <strong>Resolved</strong>, stopping SLA tracking.</p></li>
+      <li id="b-step-17"><span class="num rule">17</span><p><span class="who">Time-Trigger Rule.</span> Auto-closes Resolved tickets after agreed grace period (24h/72h).</p></li>
+    </ol>
+  </section>
+
+  <section id="b-validate" aria-labelledby="b-validate-t">
+    <h3 id="b-validate-t">Pre-Go-Live Validation Checklist &amp; Risks</h3>
+    <p class="section-lede">Structured UAT plan designed to de-risk the official app’s undocumented behaviors before production launch.</p>
+    <div class="checks">
+      <div class="check"><span class="tag decision">Action</span><p>Confirm at least 1 free app slot in Slack and assign an owner who holds both Freshdesk Admin and <code>#l2-payments</code> membership.</p></div>
+      <div class="check"><span class="tag decision">UAT Order</span><p>Validate items 1–3 first in an isolated Freshdesk trial + free Slack sandbox, then run a scoped live test using the temporary subject filter on Rule 1 with a real WhatsApp ticket.</p></div>
+      <div class="check"><span class="tag validate">Validate</span><p><strong>Latency (&lt; 1 min):</strong> Official docs cite up to 5-minute sync delays while payment SLAs target 5–10 min resolution. Mitigation: pair Rule 1 with an instant Slack Incoming Webhook ping if app polling lags.</p></div>
+      <div class="check"><span class="tag validate">Validate</span><p><strong>Unlicensed L2 Users:</strong> Confirm replies from Slack engineers without Freshdesk agent seats sync as private notes automatically. If blocked, evaluate free Freshdesk Collaborator seats or upgrade to <a href="#option-a">Option A</a>.</p></div>
+      <div class="check"><span class="tag validate">Validate</span><p>Confirm Slack-synced private notes reliably fire Rule 2 and that L1’s post-escalation note lands cleanly inside the Slack thread.</p></div>
+      <div class="check"><span class="tag validate">Validate</span><p>Audit SLA policies and analytics reports to ensure temporary reassignment to <em>L2 Escalation</em> does not skew Partner Support SLA metrics.</p></div>
+      <div class="check"><span class="tag risk">Risk</span><p>Human-dependency risk: if L2 forgets <code>L2-OK</code>, the ticket stays in <em>Escalated</em> until L1 checks manually. Also note Free Slack retains 90 days of history, making Freshdesk private notes the permanent audit log.</p></div>
+    </div>
+    <p class="callout"><strong>Operational Trade-off vs. Option A:</strong> L1 changes status first and keeps notes concise (&le; 250 chars), L2 replies naturally in threads and closes with <code>L2-OK</code>, and follow-up questions happen seamlessly inside the same thread without re-escalating.</p>
+  </section>
+
+  <p class="other"><a href="#option-a">Switch to Option A · Direct API &amp; Paid Slack (Reference)</a></p>
+  </div>
+
+  <footer class="meta">
+    <p>Sanitized Solutions Architecture deliverable prepared by <strong>Jose Simón García</strong> (Technical Implementation &amp; AI Automation Specialist). Based on official Freshworks and Slack platform documentation.</p>
+    <ul class="sources">
+      <li><a href="https://support.freshdesk.com/support/solutions/articles/132589" target="_blank" rel="noopener">Freshdesk: Webhooks in automation rules</a></li>
+      <li><a href="https://support.freshdesk.com/en/support/solutions/articles/207276" target="_blank" rel="noopener">Freshdesk: Automation rule events &amp; conditions</a></li>
+      <li><a href="https://support.freshdesk.com/en/support/solutions/articles/50000009492" target="_blank" rel="noopener">Freshdesk: Ticket Update rule examples</a></li>
+      <li><a href="https://developers.freshdesk.com/api/#add_note_to_a_ticket" target="_blank" rel="noopener">Freshdesk API: Add a note to a ticket</a></li>
+      <li><a href="https://slack.com/intl/en-gb/help/articles/360041352714-Create-workflows-that-start-with-a-webhook" target="_blank" rel="noopener">Slack: Webhook-triggered workflows</a></li>
+      <li><a href="https://slack.com/help/articles/360053571454" target="_blank" rel="noopener">Slack: Interactive buttons in Workflow Builder</a></li>
+      <li><a href="https://docs.slack.dev/tools/deno-slack-sdk/tutorials/workflow-builder-custom-step/" target="_blank" rel="noopener">Slack Deno SDK: Custom workflow steps</a></li>
+      <li><a href="https://docs.slack.dev/tools/deno-slack-sdk/guides/following-security-best-practices" target="_blank" rel="noopener">Slack: External domains &amp; secrets best practices</a></li>
+      <li><a href="https://support.freshdesk.com/support/solutions/articles/50000001687-simplifying-collaboration-using-the-latest-slack-app" target="_blank" rel="noopener">Freshdesk: Official Freshdesk for Slack app</a></li>
+      <li><a href="https://slack.com/apps/AV2AU01M2-freshdesk-for-slack" target="_blank" rel="noopener">Slack Marketplace: Freshdesk for Slack</a></li>
+      <li><a href="https://slack.com/help/articles/27204752526611" target="_blank" rel="noopener">Slack: Free plan feature limits</a></li>
+      <li><a href="https://support.freshdesk.com/support/solutions/articles/37604" target="_blank" rel="noopener">Freshdesk: Managing agent groups</a></li>
+      <li><a href="https://support.freshdesk.com/support/solutions/articles/50000003573-how-to-set-up-collaborators-" target="_blank" rel="noopener">Freshdesk: Setting up Collaborator seats</a></li>
+    </ul>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var views = { a: document.getElementById('view-a'), b: document.getElementById('view-b') };
+  var opts = document.querySelectorAll('.switch-opt');
+  var selector = document.getElementById('selector');
+  if (!views.a || !views.b) return;
+
+  function viewOf(id) {
+    if (id === 'option-a' || id.indexOf('a-') === 0) return 'a';
+    if (id === 'option-b' || id.indexOf('b-') === 0) return 'b';
+    return '';
+  }
+  function show(k) {
+    views.a.hidden = k !== 'a';
+    views.b.hidden = k !== 'b';
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].getAttribute('data-show') === k) opts[i].setAttribute('aria-current', 'true');
+      else opts[i].removeAttribute('aria-current');
+    }
+  }
+  function route(first) {
+    var id = location.hash.replace(/^#/, '');
+    var k = viewOf(id);
+    if (!k) { if (first) show('b'); return; }
+    var wasHidden = views[k].hidden;
+    show(k);
+    if (id === 'option-a' || id === 'option-b') {
+      if (!first && selector) {
+        var r = selector.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) selector.scrollIntoView();
+      }
+      return;
+    }
+    if (first || wasHidden) {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', function () { route(false); });
+  route(true);
+
+  try {
+    var savedTheme = localStorage.getItem('portfolio-theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch (e) {}
+
+  var btn = document.getElementById('themeToggle');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var root = document.documentElement;
+      var isDark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('portfolio-theme', next); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>
